@@ -1,0 +1,11 @@
+schema.txt
+
+Non-Goals: payments => We don't need to create or keep track of payments, only *claims* to payments
+
+Table Schemas:
+
+Users => (id, name, phone number)
+User Preferences => (user_id FOREIGN KEY REFERENCES Users.id, is_vegetarain, is_halal, is_kosher, no_beef, no_pork...)
+Group => (id, name (optional), leader_id FKEY REF Users.id)
+Group Members (join table) => (
+
