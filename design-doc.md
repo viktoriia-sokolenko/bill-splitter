@@ -1,4 +1,120 @@
 ![System Diagram](diagram.png)
+# Schema Design 
+
+## Non-Goals
+
+Payments  
+- The system does not create or track payments.  
+- It only tracks claims to payments.
+
+---
+
+# Table Schemas
+
+## Users
+
+Users  
+- id (PK)  
+- name  
+- phone_number  
+
+---
+
+## User_Preferences
+
+User_Preferences  
+- user_id (FK → Users.id)  
+- is_vegetarian  
+- is_halal  
+- is_kosher  
+- no_beef  
+- no_pork  
+- ...  
+
+---
+
+## Groups
+
+Groups  
+- id (PK)  
+- name (optional)  
+- leader_id (FK → Users.id)  
+
+---
+
+## Bills
+
+Bills  
+- id (PK)  
+- group_id (FK → Groups.id)  
+- status  
+- receipt_url  
+- total_amt  
+
+---
+
+## Jobs (OCR)
+
+Jobs  
+- id (PK)  
+- bill_id (FK → Bills.id)  
+- status (done | working | failed)  
+- job_log  
+
+---
+
+## Group_Members
+
+Group_Members  
+- group_id (FK → Groups.id)  
+- user_id (FK → Users.id)  
+- is_online  
+
+Note:  
+is_online will be used to determine agentic activation state.
+
+---
+
+## Bill_Items
+
+Bill_Items  
+- id (PK)  
+- bill_id (FK → Bills.id)  
+- name  
+- price  
+- status (claimed_full | locked | available)  
+
+---
+
+## Item_Tags
+
+Item_Tags  
+- item_id (FK → Bill_Items.id)  
+- tag (veg | meat | alcohol | crystal | ...)  
+
+---
+
+## Agent_Actions
+
+Agent_Actions  
+- bill_item_id (FK → Bill_Items.id)  
+- user_id (FK → Users.id)  
+- item_id (FK → Bill_Items.id)  
+- action (unclaim | claim | flag)  
+- action_rule  
+- timestamp  
+
+---
+
+# Open Design Questions
+
+- How should transaction locking work?  
+- Do we need additional table(s) to:
+  - Track granular claim state?
+  - Manage concurrent claim attempts?
+  - Maintain claim history separately from agent actions?
+
+
 # API Design
 ## Group Leader Flow
 
