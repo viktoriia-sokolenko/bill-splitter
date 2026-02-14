@@ -1,0 +1,18 @@
+schema.txt
+
+Non-Goals: payments => We don't need to create or keep track of payments, only *claims* to payments
+
+Table Schemas:
+
+Users => (id, name, phone number)
+User Preferences => (user_id FOREIGN KEY REFERENCES Users.id, is_vegetarain, is_halal, is_kosher, no_beef, no_pork...)
+Group => (id, name (optional), leader_id FKEY REF Users.id)
+Jobs (OCR) => (id, bill_id FK ref bills.id, status (done, working, failed), job_log)
+Bills => (id, group_id(FK), status, receipt_url, total_amt)
+Bill Items => (id, bill_id FK, name, price, status (claimed / full, locked, available)
+Item tags => (item_id FK REF Items.id, tag (veg, meat, alcohol, crystal)
+Agent Actions => (bill_item FK, user_id FK, item_id FK, action (unclaim, claim, flag), action rule, timestamp)
+Group Members => (Group_id FK, user_id, is_online) 
+
+Notes: Online state for group members table will be used for agentic activation state 
+We still need to figure out how locking for transactions would work and an additional table(s) might be need to keep track of bill item claim state. 
