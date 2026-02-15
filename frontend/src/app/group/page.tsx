@@ -9,7 +9,7 @@ import {
   addMemberToGroup,
   type Group as GroupType,
   type User,
-} from "@/lib/graphql";
+} from "../../lib/graphql";
 
 export default function GroupPage() {
   const [group, setGroup] = useState<GroupType | null>(null);
