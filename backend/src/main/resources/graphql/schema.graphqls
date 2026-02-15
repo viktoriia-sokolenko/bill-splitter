@@ -28,5 +28,6 @@ type Mutation {
   createUser(name: String!, preferences: String): User
   createGroup(input: CreateGroupInput!): Group
   deleteGroup(groupId: ID!): Boolean!
+  addMemberToGroup(groupId: ID!, userId: ID!): Group!
 }
 

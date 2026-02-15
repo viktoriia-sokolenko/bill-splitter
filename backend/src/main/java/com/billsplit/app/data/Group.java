@@ -38,6 +38,14 @@ public class Group {
         return members;
     }
 
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public User getLeader() { return leader; }
+    public void setLeader(User leader) { this.leader = leader; }
+    public void setMembers(List<GroupMember> members) { this.members = members; }
+
     public void addMember(User user) {
         GroupMember member = new GroupMember(this, user);
         members.add(member);

@@ -54,4 +54,13 @@ public class GroupService {
     groupRepository.deleteById(groupId);
     return true;
   }
+
+  public Group addMemberToGroup(Long groupId, Long userId) {
+    Group group = groupRepository.findById(groupId)
+        .orElseThrow(() -> new RuntimeException("Group not found"));
+    User user = userRepository.findById(userId)
+        .orElseThrow(() -> new RuntimeException("User not found"));
+    group.addMember(user);
+    return groupRepository.save(group);
+  }
 }
