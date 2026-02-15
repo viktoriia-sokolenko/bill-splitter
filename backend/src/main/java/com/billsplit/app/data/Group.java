@@ -1,0 +1,45 @@
+package com.billsplit.app.data;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.*;
+
+
+@Entity
+@Table(name = "groups")
+
+public class Group {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    @ManyToOne
+    private User leader;
+
+    @OneToMany(mappedBy = "group", cascade = CascadeType.ALL)
+    private List<GroupMember> members = new ArrayList<>();
+
+    @OneToMany(mappedBy = "group", cascade = CascadeType.ALL)
+    private List<Bill> bills = new ArrayList<>();
+
+    public Group() {
+    }
+
+    public Group(String name, User leader) {
+      this.name = name;
+      this.leader = leader;
+    }
+
+    public List<GroupMember> getMembers() {
+        return members;
+    }
+
+    public void addMember(User user) {
+        GroupMember member = new GroupMember(this, user);
+        members.add(member);
+    }
+}

@@ -116,6 +116,72 @@ Agent_Actions
 
 
 # API Design
+## Level 0 App [M0] GraphQL
+
+```graphql
+mutation AddUser($name: String!, $preferences: String) {
+  createUser(name: $name, preferences: $preferences) {
+    id
+    name
+    preferences
+  }
+}
+```
+
+```graphql
+query GetUsers() {
+  users {
+    id
+    name
+  }
+}
+```
+```graphql
+input CreateGroupInput {
+  name: String!
+  leaderId: ID!
+  memberIds: [ID!]!
+}
+```
+
+```graphql
+mutation AddGroup($input: CreateGroupInput!) {
+  createGroup(input: $input) {
+    id
+    name
+    leader {
+      id
+      name
+    }
+    members {
+      id
+      name
+    }
+  }
+}
+```
+
+```graphql
+mutation DeleteGroup($groupId: ID!) {
+  deleteGroup(groupId: $groupId)
+}
+```
+
+```graphql
+query GetGroups() {
+  groups {
+    id
+    name
+    leader {
+      name
+    }
+    members {
+      name
+    }
+  }
+}
+```
+
 ## Group Leader Flow
 
 GraphQL Mutation to start receipt processing (uploads the receipt, creates a receipt record, adds to a Redis queue, returns):
