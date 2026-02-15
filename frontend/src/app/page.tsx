@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const GROUP_NAMES = [
   "Brunch Squad",
   "Pizza Night Crew",
@@ -50,13 +52,13 @@ export default function Home() {
         </h2>
         <div className="flex flex-col gap-3">
           {GROUP_NAMES.map((name) => (
-            <button
+            <Link
               key={name}
-              type="button"
+              href="/group"
               className="rounded-xl border border-white/10 bg-white/5 px-5 py-4 text-left text-base font-medium text-[#e8e8e8] transition-all duration-150 hover:translate-x-1 hover:bg-white/10"
             >
               {name}
-            </button>
+            </Link>
           ))}
         </div>
       </div>
