@@ -1,0 +1,32 @@
+type User {
+  id: ID!
+  name: String
+  preferences: String
+}
+
+type Group {
+  id: ID!
+  name: String!
+  leader: User!
+  members: [User!]!
+}
+
+type Query {
+  users: [User!]!
+  user(id: ID!): User
+  groups: [Group!]!
+  group(groupId: ID!): Group
+}
+
+input CreateGroupInput {
+  name: String!
+  leaderId: ID!
+  memberIds: [ID!]
+}
+
+type Mutation {
+  createUser(name: String!, preferences: String): User
+  createGroup(input: CreateGroupInput!): Group
+  deleteGroup(groupId: ID!): Boolean!
+}
+

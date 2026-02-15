@@ -1,0 +1,31 @@
+package com.billsplit.app.data;
+
+import jakarta.persistence.*;
+
+
+@Entity
+public class GroupMember {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    private Group group;
+
+    @ManyToOne
+    private User user;
+
+    public GroupMember() {
+    }
+
+    public GroupMember(Group group, User user) {
+      this.group = group;
+      this.user = user;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+}
