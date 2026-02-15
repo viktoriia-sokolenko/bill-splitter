@@ -102,8 +102,9 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+# Python lib/lib64 at repo root only (don't match frontend/src/lib/)
+/lib/
+/lib64/
 parts/
 sdist/
 var/
