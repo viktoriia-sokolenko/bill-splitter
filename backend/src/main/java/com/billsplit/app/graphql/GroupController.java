@@ -27,8 +27,8 @@ public class GroupController {
     }
 
     @QueryMapping
-    public Group group(@Argument Long id) {
-        return groupService.getGroupById(id)
+    public Group group(@Argument Long groupId) {
+        return groupService.getGroupById(groupId)
                 .orElseThrow(() -> new RuntimeException("Group not found"));
     }
 
@@ -50,4 +50,8 @@ public class GroupController {
         return groupService.deleteGroup(groupId);
     }
 
+    @MutationMapping
+    public Group addMemberToGroup(@Argument Long groupId, @Argument Long userId) {
+        return groupService.addMemberToGroup(groupId, userId);
+    }
 }

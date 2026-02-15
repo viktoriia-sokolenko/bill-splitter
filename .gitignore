@@ -62,7 +62,6 @@ Thumbs.db
 
 # Java / Spring Boot / Maven
 target/
-!.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 *.class
@@ -70,6 +69,8 @@ target/
 *.war
 *.ear
 *.nar
+# Keep Maven wrapper in repo (do not ignore)
+!.mvn/wrapper/maven-wrapper.jar
 hs_err_pid*
 replay_pid*
 
@@ -101,8 +102,9 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+# Python lib/lib64 at repo root only (don't match frontend/src/lib/)
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -115,34 +117,3 @@ venv/
 ENV/
 env/
 .env
-=======
-# General - OS, IDE, logs
-.DS_Store
-.DS_Store?
-._*
-.idea/
-*.iml
-.vscode/
-*.log
-tmp/
-temp/
-logs/
-.env
-.env.local
-.env.*.local
-
-# Frontend - Node
-node_modules/
-dist/
-build/
-coverage/
-.eslintcache
-
-# Backend - Java/Spring Boot
-*.class
-target/
-.gradle/
-build/
-*.jar
-*.war
-*.ear

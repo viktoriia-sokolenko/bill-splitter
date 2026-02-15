@@ -1,34 +1,75 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-
-const INITIAL_MEMBERS = [
-  "Alex Chen",
-  "Jordan Rivera",
-  "Sam Kim",
-  "Taylor Morgan",
-  "Casey Nguyen",
-];
+import {
+  fetchGroups,
+  fetchGroup,
+  createUser,
+  addMemberToGroup,
+  type Group as GroupType,
+  type User,
+} from "../../lib/graphql";
 
 export default function GroupPage() {
-  const [members, setMembers] = useState<string[]>(INITIAL_MEMBERS);
+  const [group, setGroup] = useState<GroupType | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [newMemberName, setNewMemberName] = useState("");
+  const [inviteSubmitting, setInviteSubmitting] = useState(false);
+  const [inviteError, setInviteError] = useState<string | null>(null);
 
-  const handleInvite = () => {
+  const loadGroup = useCallback(async () => {
+    try {
+      setError(null);
+      const groups = await fetchGroups();
+      if (groups.length === 0) {
+        setError("No group found. Start the backend and refresh.");
+        setGroup(null);
+        return;
+      }
+      const first = groups[0];
+      const full = await fetchGroup(first.id);
+      setGroup(full);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load group");
+      setGroup(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadGroup();
+  }, [loadGroup]);
+
+  const handleInvite = async () => {
     const trimmed = newMemberName.trim();
-    if (trimmed) {
-      setMembers((prev) => [...prev, trimmed]);
+    if (!trimmed || !group) return;
+    setInviteError(null);
+    setInviteSubmitting(true);
+    try {
+      const user = await createUser(trimmed, null);
+      await addMemberToGroup(group.id, user.id);
+      const updated = await fetchGroup(group.id);
+      setGroup(updated);
       setNewMemberName("");
       setShowInviteModal(false);
+    } catch (e) {
+      setInviteError(e instanceof Error ? e.message : "Failed to add member");
+    } finally {
+      setInviteSubmitting(false);
     }
   };
 
   const handleCloseModal = () => {
     setShowInviteModal(false);
     setNewMemberName("");
+    setInviteError(null);
   };
+
+  const members: User[] = group?.members ?? [];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] px-8 py-8 text-[#e8e8e8]">
@@ -40,39 +81,50 @@ export default function GroupPage() {
           ← Back to groups
         </Link>
 
-        <h1 className="mb-10 text-3xl font-bold tracking-tight">
-          <span className="bg-gradient-to-r from-[#00d9ff] to-[#00ff88] bg-clip-text text-transparent">
-            Bill Group: Mock Bill Group
-          </span>
-        </h1>
+        {loading && (
+          <p className="text-center text-white/70">Loading group…</p>
+        )}
+        {error && (
+          <p className="mb-4 rounded-xl bg-red-500/20 px-4 py-3 text-red-300">
+            {error}
+          </p>
+        )}
+        {!loading && group && (
+          <>
+            <h1 className="mb-10 text-3xl font-bold tracking-tight">
+              <span className="bg-gradient-to-r from-[#00d9ff] to-[#00ff88] bg-clip-text text-transparent">
+                Bill Group: {group.name}
+              </span>
+            </h1>
 
-        <button
-          type="button"
-          onClick={() => setShowInviteModal(true)}
-          className="mb-6 rounded-xl border-none px-6 py-3 text-base font-semibold text-[#0a0a0f] shadow-none transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] active:translate-y-0"
-          style={{
-            background: "linear-gradient(135deg, #00d9ff, #0099cc)",
-          }}
-        >
-          Invite to group
-        </button>
-
-        <h2 className="mb-4 text-lg font-semibold text-white/80">
-          Group Members
-        </h2>
-        <div className="flex flex-col gap-3">
-          {members.map((name) => (
-            <div
-              key={name}
-              className="rounded-xl border border-white/10 bg-white/5 px-5 py-4 text-base font-medium text-[#e8e8e8]"
+            <button
+              type="button"
+              onClick={() => setShowInviteModal(true)}
+              className="mb-6 rounded-xl border-none px-6 py-3 text-base font-semibold text-[#0a0a0f] shadow-none transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] active:translate-y-0"
+              style={{
+                background: "linear-gradient(135deg, #00d9ff, #0099cc)",
+              }}
             >
-              {name}
+              Invite to group
+            </button>
+
+            <h2 className="mb-4 text-lg font-semibold text-white/80">
+              Group Members
+            </h2>
+            <div className="flex flex-col gap-3">
+              {members.map((user) => (
+                <div
+                  key={user.id}
+                  className="rounded-xl border border-white/10 bg-white/5 px-5 py-4 text-base font-medium text-[#e8e8e8]"
+                >
+                  {user.name ?? "Unnamed"}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </>
+        )}
       </div>
 
-      {/* Invite modal */}
       {showInviteModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
@@ -92,6 +144,9 @@ export default function GroupPage() {
             >
               Add member
             </h2>
+            {inviteError && (
+              <p className="mb-3 text-sm text-red-400">{inviteError}</p>
+            )}
             <input
               type="text"
               value={newMemberName}
@@ -102,25 +157,27 @@ export default function GroupPage() {
               placeholder="Enter name"
               className="mb-6 w-full rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-[#e8e8e8] placeholder:text-white/40 focus:border-[#00d9ff] focus:outline-none focus:ring-1 focus:ring-[#00d9ff]"
               autoFocus
+              disabled={inviteSubmitting}
             />
             <div className="flex justify-end gap-3">
               <button
                 type="button"
                 onClick={handleCloseModal}
-                className="rounded-xl border border-white/20 bg-transparent px-4 py-2 font-semibold text-[#e8e8e8] transition-colors hover:bg-white/10"
+                disabled={inviteSubmitting}
+                className="rounded-xl border border-white/20 bg-transparent px-4 py-2 font-semibold text-[#e8e8e8] transition-colors hover:bg-white/10 disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleInvite}
-                disabled={!newMemberName.trim()}
+                disabled={!newMemberName.trim() || inviteSubmitting}
                 className="rounded-xl border-none px-4 py-2 font-semibold text-[#0a0a0f] disabled:opacity-50 disabled:cursor-not-allowed"
                 style={{
                   background: "linear-gradient(135deg, #00d9ff, #0099cc)",
                 }}
               >
-                Add
+                {inviteSubmitting ? "Adding…" : "Add"}
               </button>
             </div>
           </div>

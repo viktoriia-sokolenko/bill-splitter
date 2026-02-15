@@ -1,0 +1,80 @@
+const GRAPHQL_URL = process.env.NEXT_PUBLIC_GRAPHQL_URL ?? "http://localhost:8000/graphql";
+
+export type User = { id: string; name: string | null };
+export type Group = { id: string; name: string; leader: User; members: User[] };
+
+async function graphql<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
+  const res = await fetch(GRAPHQL_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query: query.trim(), variables }),
+  });
+  if (!res.ok) throw new Error(`GraphQL error: ${res.status}`);
+  const json = (await res.json()) as { data?: T; errors?: { message: string }[] };
+  if (json.errors?.length) throw new Error(json.errors[0].message);
+  if (!json.data) throw new Error("No data");
+  return json.data as T;
+}
+
+export async function fetchGroups(): Promise<Group[]> {
+  const data = await graphql<{ groups: Group[] }>(`
+    query Groups {
+      groups {
+        id
+        name
+        leader { id name }
+        members { id name }
+      }
+    }
+  `);
+  return data.groups;
+}
+
+export async function fetchGroup(groupId: string): Promise<Group> {
+  const data = await graphql<{ group: Group }>(
+    `
+      query Group($groupId: ID!) {
+        group(groupId: $groupId) {
+          id
+          name
+          leader { id name }
+          members { id name }
+        }
+      }
+    `,
+    { groupId }
+  );
+  return data.group;
+}
+
+export async function createUser(name: string, preferences: string | null): Promise<User> {
+  const data = await graphql<{ createUser: User }>(
+    `
+      mutation CreateUser($name: String!, $preferences: String) {
+        createUser(name: $name, preferences: $preferences) {
+          id
+          name
+        }
+      }
+    `,
+    { name, preferences }
+  );
+  return data.createUser;
+}
+
+export async function addMemberToGroup(groupId: string, userId: string): Promise<Group> {
+  const data = await graphql<{ addMemberToGroup: Group }>(
+    `
+      mutation AddMemberToGroup($groupId: ID!, $userId: ID!) {
+        addMemberToGroup(groupId: $groupId, userId: $userId) {
+          id
+          name
+          leader { id name }
+          members { id name }
+        }
+      }
+    `,
+    { groupId, userId }
+  );
+  return data.addMemberToGroup;
+}
