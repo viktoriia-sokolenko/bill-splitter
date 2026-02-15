@@ -115,3 +115,34 @@ venv/
 ENV/
 env/
 .env
+=======
+# General - OS, IDE, logs
+.DS_Store
+.DS_Store?
+._*
+.idea/
+*.iml
+.vscode/
+*.log
+tmp/
+temp/
+logs/
+.env
+.env.local
+.env.*.local
+
+# Frontend - Node
+node_modules/
+dist/
+build/
+coverage/
+.eslintcache
+
+# Backend - Java/Spring Boot
+*.class
+target/
+.gradle/
+build/
+*.jar
+*.war
+*.ear
