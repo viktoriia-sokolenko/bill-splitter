@@ -139,6 +139,25 @@ stateDiagram-v2
 | `PROCESSING -> FAILED` | Backend worker | Job table logs failure reason |
 | `OPEN -> SETTLED` | System | All items resolved, each member's share = claimed items + proportional tax/tip |
 
+## Item Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> available : Item parsed from receipt
+    available --> locked : User claims (lock acquired)
+    locked --> claimed_full : Lock succeeds
+    locked --> available : Lock fails (race condition)
+    claimed_full --> available : Agent unclaims (dietary pref rule)
+```
+
+| Transition | Who triggers it | Notes |
+|---|---|---|
+| `-> available` | Backend worker | Item created during OCR processing |
+| `available -> locked` | Member | Optimistic lock attempt, prevents concurrent claims |
+| `locked -> claimed_full` | System | Lock acquired, `claimedBy` set to claiming user |
+| `locked -> available` | System | Lock failed (another user won the race), item released |
+| `claimed_full -> available` | Agent | Agent unclaims item (e.g., meat item for vegetarian member offline >2min). Logged in Agent_Actions table |
+
 ---
 
 # Open Design Questions
@@ -341,3 +360,25 @@ socket.convertAndSend(destination, payload);
   }
 }
 ```
+
+---
+
+# Failure Scenarios
+
+- Two users claim the same item simultaneously (race condition)
+  - If two members tap "Claim" on the same item at the same time, both users get
+    `claimed_full` on the same item without proper handling.
+  - Recovery: DB-level locking ensures one wins, loser gets conflict error,
+  WebSocket broadcasts the real state to all clients
+- OCR worker crashes mid-processing
+  - Job is picked off Redis, work starts parsing, then dies, leaving bill stuck
+    in PROCESSING forever.
+  - Recovery: job table marks failed, prompting leader to re-upload receipt,
+    after a timeout --- if job working for >N seconds, assume failed.
+- Member disconnects mid-session
+  - WebSocket drops, member misses real-time item claim updates. The implication
+    is stale UI where member sees items as available that are actually
+    `claimed_full`, leading to failed claim attempts.
+  - Recovery: on reconnect, client re-fetches full bill via GraphQL to sync
+    state --- if disconnected >N minutes, agent kicks in and acts on their
+    behalf.
