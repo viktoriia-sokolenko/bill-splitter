@@ -63,77 +63,84 @@ export default function GroupForm({
 
   return (
     <form
-      onSubmit={handleSubmit}
-      className="max-w-md mx-auto p-6 bg-white rounded-xl shadow space-y-5"
-    >
+        onSubmit={handleSubmit}
+        className="rounded-xl border border-white/10 bg-white/5 px-6 py-6 space-y-5"
+        >
+        <div>
+            <label className="block text-sm font-medium mb-1 text-white/70">
+            Group Name
+            </label>
 
-      <div>
-        <label className="block text-sm font-medium mb-1">Group Name</label>
-        <input
-          type="text"
-          value={name}
-          required
-          onChange={(e) => setName(e.target.value)}
-          className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          placeholder="Enter group name"
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium mb-1">Group Leader</label>
-        <input
-          type="text"
-          value={leader}
-          required
-          onChange={(e) => setLeader(e.target.value)}
-          className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          placeholder="Enter leader name"
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium mb-1">
-          Group Members
-        </label>
-
-        <div className="border rounded-lg p-2 flex flex-wrap gap-2">
-          {members.map((member, index) => (
-            <span
-              key={index}
-              className="flex items-center bg-blue-100 text-blue-800 text-sm px-2 py-1 rounded"
-            >
-              {member}
-              <button
-                type="button"
-                onClick={() => removeMember(index)}
-                className="ml-1 text-blue-600 hover:text-blue-900"
-              >
-                ×
-              </button>
-            </span>
-          ))}
-
-          <input
+            <input
             type="text"
-            value={memberInput}
-            onChange={(e) => setMemberInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            onBlur={addMembersFromInput}
-            className="flex-1 min-w-[120px] outline-none"
-          />
+            value={name}
+            required
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Enter group name"
+            className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-[#e8e8e8] placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#00d9ff]"
+            />
         </div>
 
-        <p className="text-xs text-gray-500 mt-1">
-          Press Enter or comma to add members
-        </p>
-      </div>
+        <div>
+            <label className="block text-sm font-medium mb-1 text-white/70">
+            Group Leader
+            </label>
 
-      <button
-        type="submit"
-        className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition cursor-pointer"
-      >
-        {isEditMode ? "Update Group" : "Create Group"}
-      </button>
+            <input
+            type="text"
+            value={leader}
+            required
+            onChange={(e) => setLeader(e.target.value)}
+            placeholder="Enter leader name"
+            className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-[#e8e8e8] placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#00d9ff]"
+            />
+        </div>
+
+        <div>
+            <label className="block text-sm font-medium mb-2 text-white/70">
+            Group Members
+            </label>
+
+            <div className="rounded-lg border border-white/10 bg-white/5 p-2 flex flex-wrap gap-2">
+            {members.map((member, index) => (
+                <span
+                key={index}
+                className="flex items-center bg-white/10 text-[#e8e8e8] text-sm px-2 py-1 rounded-md"
+                >
+                {member}
+
+                <button
+                    type="button"
+                    onClick={() => removeMember(index)}
+                    className="ml-1 text-white/60 hover:text-white"
+                >
+                    ×
+                </button>
+                </span>
+            ))}
+
+            <input
+                type="text"
+                value={memberInput}
+                onChange={(e) => setMemberInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                onBlur={addMembersFromInput}
+                className="flex-1 min-w-[120px] bg-transparent outline-none text-[#e8e8e8] placeholder-white/40"
+                placeholder="Add member"
+            />
+            </div>
+
+            <p className="text-xs text-white/40 mt-1">
+            Press Enter or comma to add members
+            </p>
+        </div>
+
+        <button
+            type="submit"
+            className="w-full rounded-lg bg-gradient-to-r from-[#00d9ff] to-[#00ff88] py-2 font-semibold text-black hover:opacity-90 transition cursor-pointer"
+        >
+            {isEditMode ? "Update Group" : "Create Group"}
+        </button>
     </form>
   );
 }

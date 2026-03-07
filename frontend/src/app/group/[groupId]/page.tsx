@@ -136,7 +136,7 @@ export default function GroupPage() {
               </div>
             </div>
 
-            {group.bills && (
+            {group.bills && group.bills.length > 0 && (
               <div className="mb-6">
                 <h2 className="mb-4 text-lg font-semibold text-white/80">
                   Bills

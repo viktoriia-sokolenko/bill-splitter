@@ -48,16 +48,22 @@ export default function AddGroupPage() {
 };
 
   return (
-    <main className="flex-1 p-8 max-w-2xl mx-auto bg-gray-50">
-      <h1 className="text-2xl font-bold mb-6">Create New Group</h1>
+    <div className="min-h-screen bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] px-8 py-8 text-[#e8e8e8]">
+      <main className="mx-auto max-w-[600px]">
+        <h1 className="mb-6 text-3xl font-bold tracking-tight">
+          <span className="bg-gradient-to-r from-[#00d9ff] to-[#00ff88] bg-clip-text text-transparent">
+            Create New Group
+          </span>
+        </h1>
 
-      {error && (
-        <div className="mb-4 p-3 bg-red-100 text-red-700 rounded">
-          {error}
-        </div>
-      )}
+        {error && (
+          <div className="mb-4 rounded-xl bg-red-500/20 px-4 py-3 text-red-300">
+            {error}
+          </div>
+        )}
 
-      <GroupForm onSubmit={handleAddGroup} />
-    </main>
+        <GroupForm onSubmit={handleAddGroup} />
+      </main>
+    </div>
   );
 }
