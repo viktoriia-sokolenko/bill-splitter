@@ -105,6 +105,20 @@ export default function GroupPage() {
               Invite to group
             </button>
 
+            {group.leader && (
+              <div className="mb-6">
+                <h2 className="mb-4 text-lg font-semibold text-white/80">
+                  Group Leader
+                </h2>
+                <div
+                      key={group.leader.id}
+                      className="rounded-xl border border-white/10 bg-white/5 px-5 py-4 text-base font-medium text-[#e8e8e8]"
+                    >
+                      {group.leader.name ?? "Unnamed"}
+                </div>
+              </div>
+            )}
+
             <h2 className="mb-4 text-lg font-semibold text-white/80">
               Group Members
             </h2>
