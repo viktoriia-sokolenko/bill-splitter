@@ -131,12 +131,12 @@ export async function fetchBill(billId: string): Promise<Bill> {
             status
             claimedBy {
               id
-              name
+              username
             }
           }
           groupMembers {
             id
-            name
+            username
           }
         }
       }

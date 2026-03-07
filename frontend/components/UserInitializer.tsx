@@ -10,7 +10,7 @@ export default function UserInitializer({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, setUser } = useUser();
+  const { user, setUser, saveUser } = useUser();
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
@@ -25,22 +25,20 @@ export default function UserInitializer({
 
   const handleSubmit = async (username: string) => {
     const user: User = await createUser(username, null);
-
-    localStorage.setItem("user", JSON.stringify(user));
-    setUser(user);
+    saveUser(user);
   };
 
   if (!initialized) return null;
 
   if (!user) {
     return (
-      <div className="max-w-md mx-auto mt-20">
-        <h2 className="text-xl font-semibold text-white mb-4 text-center">
-          Welcome! Choose a username
+      <div className="min-h-screen bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] px-8 py-8 text-[#e8e8e8]">
+        <h2 className="text-xl font-semibold text-white text-center mb-6">
+            Welcome! Choose a username
         </h2>
 
         <UsernamePrompt onSubmit={handleSubmit} />
-      </div>
+    </div>
     );
   }
 
