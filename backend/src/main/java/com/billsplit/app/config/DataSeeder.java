@@ -1,6 +1,7 @@
 package com.billsplit.app.config;
 
 import com.billsplit.app.data.Bill;
+import java.time.Instant;
 import com.billsplit.app.data.Group;
 import com.billsplit.app.data.GroupRepository;
 import com.billsplit.app.data.Item;
@@ -37,6 +38,7 @@ public class DataSeeder implements ApplicationRunner {
             bill.setGroup(group);
             bill.setStatus("OPEN");
             bill.setTotal(45.00);
+            bill.setCreatedAt(Instant.now());
             bill.setTax(3.60);
             bill.setTip(9.00);
             bill = billRepository.save(bill);

@@ -29,6 +29,13 @@ public class Bill {
     @Column(name = "CREATED_AT")
     private Instant createdAt;
 
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = Instant.now();
+        }
+    }
+
     @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL)
     private List<Item> items = new ArrayList<>();
 

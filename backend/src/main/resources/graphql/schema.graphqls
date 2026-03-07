@@ -29,7 +29,7 @@ type Bill {
   items: [Item!]!
   groupMembers: [User!]!
   group: Group!
-  createdAt: String!
+  createdAt: String
 }
 
 type Query {
