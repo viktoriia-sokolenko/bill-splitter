@@ -67,6 +67,14 @@ public class DataSeeder implements ApplicationRunner {
             soda.setBill(bill);
             bill.getItems().add(soda);
 
+            Item salad = new Item();
+            salad.setName("Salad");
+            salad.setPrice(10.00);
+            salad.setQuantity(1);
+            salad.setStatus("available");
+            salad.setBill(bill);
+            bill.getItems().add(salad);
+
             billRepository.save(bill);
         }
     }

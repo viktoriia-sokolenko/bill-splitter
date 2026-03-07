@@ -15,9 +15,13 @@ export default function UserInitializer({
 
   useEffect(() => {
     const stored = localStorage.getItem("user");
+    console.log("Initializing user from localStorage:", stored);
 
     if (stored) {
-      setUser(JSON.parse(stored));
+      const parsedUser = JSON.parse(stored);
+      if (parsedUser.username !== '') {
+        setUser(parsedUser);
+      }
     }
 
     setInitialized(true);

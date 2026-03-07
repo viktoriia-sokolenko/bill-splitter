@@ -11,6 +11,7 @@ import { useParams } from "next/dist/client/components/navigation";
 import { useUser } from "@/src/context/UserContext";
 import Header from "@/components/Header";
 import { Client } from "@stomp/stompjs";
+import ItemCard from "@/components/ItemCard";
 
 
 export default function BillPage() {
@@ -76,12 +77,22 @@ export default function BillPage() {
         const client = new Client({
             brokerURL: "ws://localhost:8000/ws",
             reconnectDelay: 500,
+            debug: (str) => {console.log("STOMP:", str);},
         });
 
         client.onConnect = () => {
             client.subscribe(`/topic/bills/${billId}`, (message) => {
-                const data = JSON.parse(message.body);
-                console.log("Received WebSocket message:", data);
+                const payload = JSON.parse(message.body);
+                console.log("Received WebSocket message:", payload);
+                if (payload.eventType === "ITEM_CLAIMED") {
+                    setBill((prev) => {
+                        if (!prev) return prev;
+                        const updatedItems = prev.items?.map((item) =>
+                            item.id === payload.data.itemId ? { ...item, status: "claimed_full", claimedBy: payload.data.claimedBy } : item
+                        );
+                        return { ...prev, items: updatedItems };
+                    })
+                    }
             });
         };
 
@@ -155,20 +166,11 @@ export default function BillPage() {
 
                                 <div className="flex flex-col gap-3">
                                     {bill.items.map((item) => (
-                                        <div
+                                        <ItemCard
                                             key={item.id}
-                                            className="rounded-xl border border-white/10 bg-white/5 px-5 py-4 flex justify-between"
-                                        >
-                                            <span>{item.name ?? "Unnamed item"}</span>
-                                            <span>${item.price?.toFixed(2)}</span>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleItemClaim(item.id)}
-                                                className="ml-4 rounded-lg bg-gradient-to-r from-[#00d9ff] to-[#00ff88] px-3 py-1 text-sm font-semibold text-black hover:opacity-90 transition"
-                                            >
-                                                Claim
-                                            </button>
-                                        </div>
+                                            item={item}
+                                            onClaim={handleItemClaim}
+                                        />
                                     ))}
                                 </div>
                             </div>
