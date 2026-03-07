@@ -9,6 +9,27 @@ type Group {
   name: String!
   leader: User!
   members: [User!]!
+  bills: [Bill!]
+}
+
+type Item {
+  id: ID!
+  name: String
+  price: Float
+  quantity: Int
+  status: String
+  claimedBy: User
+}
+
+type Bill {
+  id: ID!
+  status: String
+  total: Float
+  receiptUrl: String
+  items: [Item!]!
+  groupMembers: [User!]!
+  group: Group!
+  createdAt: String
 }
 
 type Query {
@@ -16,6 +37,8 @@ type Query {
   user(id: ID!): User
   groups: [Group!]!
   group(groupId: ID!): Group
+  bills: [Bill!]!
+  bill(id: ID!): Bill
 }
 
 input CreateGroupInput {
@@ -29,5 +52,6 @@ type Mutation {
   createGroup(input: CreateGroupInput!): Group
   deleteGroup(groupId: ID!): Boolean!
   addMemberToGroup(groupId: ID!, userId: ID!): Group!
+  claimItem(itemId: ID!, userId: ID!): Item!
 }
 

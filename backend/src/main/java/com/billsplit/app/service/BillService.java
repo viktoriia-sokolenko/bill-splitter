@@ -24,6 +24,10 @@ public class BillService {
     return billRepository.findAllByOrderByCreatedAtDesc();
   }
 
+  public List<Bill> getBillsByGroupId(Long groupId) {
+    return billRepository.findByGroupIdOrderByCreatedAtDesc(groupId);
+  }
+
   public Optional<Bill> getBillById(Long billId) {
     return billRepository.findById(billId);
   }

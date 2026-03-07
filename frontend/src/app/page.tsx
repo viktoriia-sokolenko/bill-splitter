@@ -1,21 +1,9 @@
 import Link from "next/link";
 
-const GROUP_NAMES = [
-  "Brunch Squad",
-  "Pizza Night Crew",
-  "Vacation 2025",
-  "Office Lunch Buddies",
-  "Game Night",
-  "Book Club",
-  "Hiking Gang",
-  "Coffee Chasers",
-  "Sushi Tuesday",
-  "Roommate Expenses",
-  "Birthday Dinner",
-  "Road Trip Fund",
-];
+import { Group, fetchGroups } from "@/src/lib/graphql";
 
-export default function Home() {
+export default async function Home() {
+  const groups = await fetchGroups();
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] px-8 py-8 text-[#e8e8e8]">
       <div className="mx-auto max-w-[600px]">
@@ -30,15 +18,15 @@ export default function Home() {
         </p>
 
         <div className="mb-10 flex justify-center gap-4">
-          <button
-            type="button"
+          <Link
+            href="/add-group"
             className="rounded-xl border-none px-6 py-3 text-base font-semibold text-[#0a0a0f] shadow-none transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] active:translate-y-0"
             style={{
               background: "linear-gradient(135deg, #00d9ff, #0099cc)",
             }}
           >
             Create Group
-          </button>
+          </Link>
           <button
             type="button"
             className="rounded-xl border-2 border-white/20 bg-white/10 px-6 py-3 text-base font-semibold text-[#e8e8e8] transition-all duration-150 hover:-translate-y-0.5 hover:bg-white/20 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] active:translate-y-0"
@@ -51,13 +39,13 @@ export default function Home() {
           Your Groups
         </h2>
         <div className="flex flex-col gap-3">
-          {GROUP_NAMES.map((name) => (
+          {groups.map((group: Group) => (
             <Link
-              key={name}
-              href="/group"
+              key={group.id}
+              href={`/group/${group.id}`}
               className="rounded-xl border border-white/10 bg-white/5 px-5 py-4 text-left text-base font-medium text-[#e8e8e8] transition-all duration-150 hover:translate-x-1 hover:bg-white/10"
             >
-              {name}
+              {group.name}
             </Link>
           ))}
         </div>

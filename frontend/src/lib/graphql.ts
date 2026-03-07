@@ -1,7 +1,9 @@
 const GRAPHQL_URL = process.env.NEXT_PUBLIC_GRAPHQL_URL ?? "http://localhost:8000/graphql";
 
 export type User = { id: string; name: string | null };
-export type Group = { id: string; name: string; leader: User; members: User[] };
+export type Bill = { id: string; total: number; status: string; createdAt?: string | null; receiptUrl?: string; items: Item[]; groupMembers: User[]; group: { id: string; name: string } };
+export type Group = { id: string; name: string; leader: User; members: User[]; bills?: Bill[] };
+export type Item = { id: string; name: string; price: number; quantity: number; status: string; claimedBy: User | null };
 
 async function graphql<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
   const res = await fetch(GRAPHQL_URL, {
@@ -39,6 +41,7 @@ export async function fetchGroup(groupId: string): Promise<Group> {
           name
           leader { id name }
           members { id name }
+          bills {id total status createdAt}
         }
       }
     `,
@@ -77,4 +80,64 @@ export async function addMemberToGroup(groupId: string, userId: string): Promise
     { groupId, userId }
   );
   return data.addMemberToGroup;
+}
+
+export async function createGroup(name: string, leaderId: string, memberIds: string[]): Promise<Group> {
+  const data = await graphql<{ createGroup: Group }>(
+    `
+      mutation CreateGroup($input: CreateGroupInput!) {
+        createGroup(input: $input) {
+          id
+          name
+          leader {
+            id
+            name
+          }
+          members {
+            id
+            name
+          }
+        }
+      }
+    `,
+    { input: { name, leaderId, memberIds } }
+  );
+  return data.createGroup;
+}
+
+export async function fetchBill(billId: string): Promise<Bill> {
+  const data = await graphql<{ bill: Bill }>(
+    `
+      query GetBill($billId: ID!) {
+        bill(id: $billId) {
+          id
+          status
+          total
+          receiptUrl
+          createdAt
+          group {
+            id
+            name
+          }
+          items {
+            id
+            name
+            price
+            quantity
+            status
+            claimedBy {
+              id
+              name
+            }
+          }
+          groupMembers {
+            id
+            name
+          }
+        }
+      }
+    `,
+    { billId }
+  );
+  return data.bill;
 }
