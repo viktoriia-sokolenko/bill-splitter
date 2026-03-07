@@ -64,7 +64,7 @@ public class ItemService {
     if (item.getClaimedBy() != null) {
       data.put("claimedBy", Map.of(
           "id", item.getClaimedBy().getId().toString(),
-          "name", item.getClaimedBy().getName() != null ? item.getClaimedBy().getName() : ""));
+          "username", item.getClaimedBy().getUsername() != null ? item.getClaimedBy().getUsername() : ""));
     }
 
     Map<String, Object> payload = new HashMap<>();

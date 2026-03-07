@@ -25,14 +25,14 @@ public class UserController {
     }
 
     @QueryMapping
-    public User user(@Argument Long id) {
-        return userService.getUserById(id)
+    public User user(@Argument String username) {
+        return userService.getUserByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }
 
     @MutationMapping
-    public User createUser(@Argument String name, @Argument String preferences) {
-        return userService.createUser(name, preferences);
+    public User createUser(@Argument String username, @Argument String preferences) {
+        return userService.createOrUpdateUser(username, preferences);
     }
 
 
