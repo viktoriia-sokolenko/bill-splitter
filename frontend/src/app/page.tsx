@@ -14,7 +14,7 @@ export default function Home() {
     });
   }, []);
 
-  const { user, setUser, saveUser, deleteUser } = useUser();
+  const { user, deleteUser } = useUser();
   const username = user?.username || "Guest";
 
   return (
@@ -27,7 +27,7 @@ export default function Home() {
         </h1>
 
         <p className="mb-6 text-center text-xl font-semibold text-[#00d9ff]">
-          Welcome, {username}
+          Welcome, {username}!
         </p>
 
         <p className="mb-6 text-center text-xl font-semibold text-[#ff4d4d]">

@@ -7,6 +7,8 @@ import {
   fetchBill,
 } from "../../../lib/graphql";
 import { useParams } from "next/dist/client/components/navigation";
+import { useUser } from "@/src/context/UserContext";
+import Header from "@/components/Header";
 
 
 export default function BillPage() {
@@ -16,6 +18,8 @@ export default function BillPage() {
   const [bill, setBill] = useState<Bill | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const { user } = useUser();
 
   const loadBill = useCallback(async () => {
     try {
@@ -53,12 +57,7 @@ export default function BillPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] px-8 py-8 text-[#e8e8e8]">
       <div className="mx-auto max-w-[600px]">
-        <Link
-          href="/"
-          className="mb-6 inline-block text-sm text-white/60 transition-colors hover:text-white/90"
-        >
-          ← Back to groups
-        </Link>
+        <Header label="Back to Groups" username={user?.username || "Guest"} />
 
         {loading && (
           <p className="text-center text-white/70">Loading bill…</p>

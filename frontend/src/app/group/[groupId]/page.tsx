@@ -11,6 +11,8 @@ import {
 } from "../../../lib/graphql";
 import { useParams } from "next/dist/client/components/navigation";
 import BillCard from "@/components/BillCard";
+import Header from "@/components/Header";
+import { useUser } from "@/src/context/UserContext";
 
 
 export default function GroupPage() {
@@ -25,6 +27,8 @@ export default function GroupPage() {
   const [inviteSubmitting, setInviteSubmitting] = useState(false);
   const [inviteError, setInviteError] = useState<string | null>(null);
 
+  const { user } = useUser();
+  
   const loadGroup = useCallback(async () => {
     try {
       setError(null);
@@ -76,12 +80,7 @@ export default function GroupPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] px-8 py-8 text-[#e8e8e8]">
       <div className="mx-auto max-w-[600px]">
-        <Link
-          href="/"
-          className="mb-6 inline-block text-sm text-white/60 transition-colors hover:text-white/90"
-        >
-          ← Back to groups
-        </Link>
+        <Header label="Back to Groups" username={user?.username || "Guest"} />
 
         {loading && (
           <p className="text-center text-white/70">Loading group…</p>
