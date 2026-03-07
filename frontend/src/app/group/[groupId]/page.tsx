@@ -43,12 +43,16 @@ export default function GroupPage() {
   }, [loadGroup, groupId]);
 
   const handleInvite = async () => {
-    const trimmed = newMemberName.trim();
-    if (!trimmed || !group) return;
+    const username = newMemberName.trim();
+    if (!username || !group) return;
+    if (username === group.leader?.username || group.members.some((m) => m.username === username)) {
+      setInviteError("User is already in the group");
+      return;
+    }
     setInviteError(null);
     setInviteSubmitting(true);
     try {
-      const user = await createUser(trimmed, null);
+      const user = await createUser(username, null);
       await addMemberToGroup(group.id, user.id);
       const updated = await fetchGroup(group.id);
       setGroup(updated);
@@ -115,7 +119,7 @@ export default function GroupPage() {
                       key={group.leader.id}
                       className="rounded-xl border border-white/10 bg-white/5 px-5 py-4 text-base font-medium text-[#e8e8e8]"
                     >
-                      {group.leader.name ?? "Unnamed"}
+                      {group.leader.username ?? "Unnamed"}
                 </div>
               </div>
             )}
@@ -130,7 +134,7 @@ export default function GroupPage() {
                     key={user.id}
                     className="rounded-xl border border-white/10 bg-white/5 px-5 py-4 text-base font-medium text-[#e8e8e8]"
                   >
-                    {user.name ?? "Unnamed"}
+                    {user.username ?? "Unnamed"}
                   </div>
                 ))}
               </div>
