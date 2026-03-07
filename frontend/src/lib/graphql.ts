@@ -13,7 +13,10 @@ async function graphql<T>(query: string, variables?: Record<string, unknown>): P
   });
   if (!res.ok) throw new Error(`GraphQL error: ${res.status}`);
   const json = (await res.json()) as { data?: T; errors?: { message: string }[] };
-  if (json.errors?.length) throw new Error(json.errors[0].message);
+  if (json.errors?.length) {
+    console.error("GraphQL errors:", json.errors);
+    throw new Error(json.errors[0].message);
+  }
   if (!json.data) throw new Error("No data");
   return json.data as T;
 }
