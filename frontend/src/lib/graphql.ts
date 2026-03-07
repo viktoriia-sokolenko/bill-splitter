@@ -145,3 +145,25 @@ export async function fetchBill(billId: string): Promise<Bill> {
   );
   return data.bill;
 }
+
+export async function claimItem(itemId: string, userId: string): Promise<Item> {
+  const data = await graphql<{ claimItem: Item }>(
+    `
+      mutation ClaimItem($itemId: ID!, $userId: ID!) {
+        claimItem(itemId: $itemId, userId: $userId) {
+          id
+          name
+          price
+          quantity
+          status
+          claimedBy {
+            id
+            username
+          }
+        }
+      }
+    `,
+    { itemId, userId }
+  );
+  return data.claimItem;
+}
