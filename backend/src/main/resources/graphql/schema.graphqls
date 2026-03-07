@@ -23,12 +23,12 @@ type Item {
 
 type Bill {
   id: ID!
-  groupId: ID
   status: String
   total: Float
   receiptUrl: String
   items: [Item!]!
   groupMembers: [User!]!
+  group: Group!
   createdAt: String!
 }
 

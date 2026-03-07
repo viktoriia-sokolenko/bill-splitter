@@ -135,7 +135,7 @@ export default function GroupPage() {
                 ))}
               </div>
             </div>
-            
+
             {group.bills && (
               <div className="mb-6">
                 <h2 className="mb-4 text-lg font-semibold text-white/80">
@@ -143,7 +143,9 @@ export default function GroupPage() {
                 </h2>
                 <div className="flex flex-col gap-3">
                   {group.bills.map((bill) => (
-                    <BillCard key={bill.id} bill={bill}/>
+                    <Link key={bill.id} href={`/bill/${bill.id}`} className="no-underline">
+                      <BillCard key={bill.id} bill={bill}/>
+                    </Link>
                   ))}
                 </div>
               </div>

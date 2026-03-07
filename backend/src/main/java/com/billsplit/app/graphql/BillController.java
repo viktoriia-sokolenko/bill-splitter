@@ -43,9 +43,9 @@ public class BillController {
     return itemService.claimItem(itemId, userId);
   }
 
-  @SchemaMapping(typeName = "Bill", field = "groupId")
-  public Long getGroupId(Bill bill) {
-    return bill.getGroup() != null ? bill.getGroup().getId() : null;
+  @SchemaMapping(typeName = "Bill", field = "group")
+  public Group getGroup(Bill bill) {
+    return bill.getGroup();
   }
 
   @SchemaMapping(typeName = "Bill", field = "groupMembers")
