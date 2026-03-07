@@ -1,7 +1,8 @@
 const GRAPHQL_URL = process.env.NEXT_PUBLIC_GRAPHQL_URL ?? "http://localhost:8000/graphql";
 
 export type User = { id: string; name: string | null };
-export type Group = { id: string; name: string; leader: User; members: User[] };
+export type Bill = { id: string; total: number; status: string; createdAt: string };
+export type Group = { id: string; name: string; leader: User; members: User[]; bills?: Bill[] };
 
 async function graphql<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
   const res = await fetch(GRAPHQL_URL, {
@@ -39,6 +40,7 @@ export async function fetchGroup(groupId: string): Promise<Group> {
           name
           leader { id name }
           members { id name }
+          bills {id total status createdAt}
         }
       }
     `,

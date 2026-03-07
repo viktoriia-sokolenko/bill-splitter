@@ -9,6 +9,7 @@ type Group {
   name: String!
   leader: User!
   members: [User!]!
+  bills: [Bill!]
 }
 
 type Item {
@@ -28,6 +29,7 @@ type Bill {
   receiptUrl: String
   items: [Item!]!
   groupMembers: [User!]!
+  createdAt: String!
 }
 
 type Query {

@@ -3,6 +3,7 @@ package com.billsplit.app.data;
 import java.util.List;
 
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -11,7 +12,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "bills")
-
+@EntityListeners(AuditingEntityListener.class)
 public class Bill {
 
     @Id

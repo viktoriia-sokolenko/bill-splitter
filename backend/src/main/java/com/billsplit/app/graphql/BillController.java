@@ -4,6 +4,7 @@ import com.billsplit.app.data.Bill;
 import com.billsplit.app.data.GroupMember;
 import com.billsplit.app.data.Item;
 import com.billsplit.app.data.User;
+import com.billsplit.app.data.Group;
 import com.billsplit.app.service.BillService;
 import com.billsplit.app.service.ItemService;
 import org.springframework.graphql.data.method.annotation.Argument;
@@ -55,5 +56,10 @@ public class BillController {
     return bill.getGroup().getMembers().stream()
         .map(GroupMember::getUser)
         .collect(Collectors.toList());
+  }
+
+  @SchemaMapping(typeName = "Group", field = "bills")
+  public List<Bill> bills(Group group) {
+      return billService.getBillsByGroupId(group.getId());
   }
 }

@@ -10,6 +10,7 @@ import {
   type User,
 } from "../../../lib/graphql";
 import { useParams } from "next/dist/client/components/navigation";
+import BillCard from "@/components/BillCard";
 
 
 export default function GroupPage() {
@@ -119,19 +120,34 @@ export default function GroupPage() {
               </div>
             )}
 
-            <h2 className="mb-4 text-lg font-semibold text-white/80">
-              Group Members
-            </h2>
-            <div className="flex flex-col gap-3">
-              {members.map((user) => (
-                <div
-                  key={user.id}
-                  className="rounded-xl border border-white/10 bg-white/5 px-5 py-4 text-base font-medium text-[#e8e8e8]"
-                >
-                  {user.name ?? "Unnamed"}
-                </div>
-              ))}
+            <div className="mb-6">
+              <h2 className="mb-4 text-lg font-semibold text-white/80">
+                Group Members
+              </h2>
+              <div className="flex flex-col gap-3">
+                {members.map((user) => (
+                  <div
+                    key={user.id}
+                    className="rounded-xl border border-white/10 bg-white/5 px-5 py-4 text-base font-medium text-[#e8e8e8]"
+                  >
+                    {user.name ?? "Unnamed"}
+                  </div>
+                ))}
+              </div>
             </div>
+            
+            {group.bills && (
+              <div className="mb-6">
+                <h2 className="mb-4 text-lg font-semibold text-white/80">
+                  Bills
+                </h2>
+                <div className="flex flex-col gap-3">
+                  {group.bills.map((bill) => (
+                    <BillCard key={bill.id} bill={bill}/>
+                  ))}
+                </div>
+              </div>
+            )}
           </>
         )}
       </div>
