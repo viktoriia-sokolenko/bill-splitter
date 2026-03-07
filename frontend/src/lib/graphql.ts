@@ -1,6 +1,6 @@
 const GRAPHQL_URL = process.env.NEXT_PUBLIC_GRAPHQL_URL ?? "http://localhost:8000/graphql";
 
-export type User = { id: string; name: string | null };
+export type User = { id: string; username: string; preferences: string | null };
 export type Bill = { id: string; total: number; status: string; createdAt?: string | null; receiptUrl?: string; items: Item[]; groupMembers: User[]; group: { id: string; name: string } };
 export type Group = { id: string; name: string; leader: User; members: User[]; bills?: Bill[] };
 export type Item = { id: string; name: string; price: number; quantity: number; status: string; claimedBy: User | null };
@@ -13,7 +13,10 @@ async function graphql<T>(query: string, variables?: Record<string, unknown>): P
   });
   if (!res.ok) throw new Error(`GraphQL error: ${res.status}`);
   const json = (await res.json()) as { data?: T; errors?: { message: string }[] };
-  if (json.errors?.length) throw new Error(json.errors[0].message);
+  if (json.errors?.length) {
+    console.error("GraphQL errors:", json.errors);
+    throw new Error(json.errors[0].message);
+  }
   if (!json.data) throw new Error("No data");
   return json.data as T;
 }
@@ -24,8 +27,8 @@ export async function fetchGroups(): Promise<Group[]> {
       groups {
         id
         name
-        leader { id name }
-        members { id name }
+        leader { id username }
+        members { id username }
       }
     }
   `);
@@ -39,8 +42,8 @@ export async function fetchGroup(groupId: string): Promise<Group> {
         group(groupId: $groupId) {
           id
           name
-          leader { id name }
-          members { id name }
+          leader { id username }
+          members { id username }
           bills {id total status createdAt}
         }
       }
@@ -50,17 +53,18 @@ export async function fetchGroup(groupId: string): Promise<Group> {
   return data.group;
 }
 
-export async function createUser(name: string, preferences: string | null): Promise<User> {
+export async function createUser(username: string, preferences: string | null): Promise<User> {
   const data = await graphql<{ createUser: User }>(
     `
-      mutation CreateUser($name: String!, $preferences: String) {
-        createUser(name: $name, preferences: $preferences) {
+      mutation CreateUser($username: String!, $preferences: String) {
+        createUser(username: $username, preferences: $preferences) {
           id
-          name
+          username
+          preferences
         }
       }
     `,
-    { name, preferences }
+    { username, preferences }
   );
   return data.createUser;
 }
@@ -72,8 +76,8 @@ export async function addMemberToGroup(groupId: string, userId: string): Promise
         addMemberToGroup(groupId: $groupId, userId: $userId) {
           id
           name
-          leader { id name }
-          members { id name }
+          leader { id username }
+          members { id username }
         }
       }
     `,
@@ -91,11 +95,11 @@ export async function createGroup(name: string, leaderId: string, memberIds: str
           name
           leader {
             id
-            name
+            username
           }
           members {
             id
-            name
+            username
           }
         }
       }
@@ -127,12 +131,12 @@ export async function fetchBill(billId: string): Promise<Bill> {
             status
             claimedBy {
               id
-              name
+              username
             }
           }
           groupMembers {
             id
-            name
+            username
           }
         }
       }
@@ -140,4 +144,26 @@ export async function fetchBill(billId: string): Promise<Bill> {
     { billId }
   );
   return data.bill;
+}
+
+export async function claimItem(itemId: string, userId: string): Promise<Item> {
+  const data = await graphql<{ claimItem: Item }>(
+    `
+      mutation ClaimItem($itemId: ID!, $userId: ID!) {
+        claimItem(itemId: $itemId, userId: $userId) {
+          id
+          name
+          price
+          quantity
+          status
+          claimedBy {
+            id
+            username
+          }
+        }
+      }
+    `,
+    { itemId, userId }
+  );
+  return data.claimItem;
 }

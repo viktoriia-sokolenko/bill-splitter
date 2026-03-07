@@ -1,9 +1,22 @@
+"use client";
 import Link from "next/link";
 
 import { Group, fetchGroups } from "@/src/lib/graphql";
+import { useEffect, useState } from "react";
+import { useUser } from "../context/UserContext";
 
-export default async function Home() {
-  const groups = await fetchGroups();
+export default function Home() {
+  const [groups, setGroups] = useState<Group[]>([]);
+  useEffect (() => {
+    fetchGroups().then(setGroups).catch((e) => {
+      console.error("Failed to fetch groups:", e);
+      setGroups([]);
+    });
+  }, []);
+
+  const { user, deleteUser } = useUser();
+  const username = user?.username || "Guest";
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] px-8 py-8 text-[#e8e8e8]">
       <div className="mx-auto max-w-[600px]">
@@ -12,6 +25,10 @@ export default async function Home() {
             Bill Split Gen Z
           </span>
         </h1>
+
+        <p className="mb-6 text-center text-xl font-semibold text-[#00d9ff]">
+          Welcome, {username}!
+        </p>
 
         <p className="mb-6 text-center text-xl font-semibold text-[#ff4d4d]">
           You owe $47.23
@@ -30,8 +47,9 @@ export default async function Home() {
           <button
             type="button"
             className="rounded-xl border-2 border-white/20 bg-white/10 px-6 py-3 text-base font-semibold text-[#e8e8e8] transition-all duration-150 hover:-translate-y-0.5 hover:bg-white/20 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] active:translate-y-0"
+            onClick={deleteUser}
           >
-            Join Group
+            Log out
           </button>
         </div>
 

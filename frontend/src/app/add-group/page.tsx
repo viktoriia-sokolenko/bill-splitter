@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createGroup, createUser } from "@/src/lib/graphql";
 import GroupForm from "@/components/GroupForm";
+import Header from "@/components/Header";
+import { useUser } from "@/src/context/UserContext";
 
 const API_URL = process.env.API_URL || "http://127.0.0.1:8000/graphql";
 
@@ -14,6 +16,8 @@ export default function AddGroupPage() {
 
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
+
+  const { user } = useUser();
 
   const handleAddGroup = async (group: { name: string; leader: string; members: string[] }) => {
   if (status === "submitting" || status === "success") return;
@@ -50,6 +54,7 @@ export default function AddGroupPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] px-8 py-8 text-[#e8e8e8]">
       <main className="mx-auto max-w-[600px]">
+        <Header label="Back to Groups" username={user?.username || "Guest"} />
         <h1 className="mb-6 text-3xl font-bold tracking-tight">
           <span className="bg-gradient-to-r from-[#00d9ff] to-[#00ff88] bg-clip-text text-transparent">
             Create New Group

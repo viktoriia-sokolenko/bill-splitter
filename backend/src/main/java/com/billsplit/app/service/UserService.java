@@ -24,8 +24,25 @@ public class UserService {
     return userRepository.findById(userId);
   }
 
-  public User createUser(String name, String preferences) {
-    User user = new User(name, preferences);
+  public Optional<User> getUserByUsername(String username) {
+    return userRepository.findByUsername(username);
+  }
+
+  public User createOrUpdateUser(String username, String preferences) {
+
+    Optional<User> existingUser = userRepository.findByUsername(username);
+
+    if (existingUser.isPresent()) {
+        User user = existingUser.get();
+        if (preferences != null) {
+          user.setPreferences(preferences);
+          return userRepository.save(user);
+        } else {
+          return user;
+        }
+    }
+
+    User user = new User(username, preferences);
     return userRepository.save(user);
   }
 
