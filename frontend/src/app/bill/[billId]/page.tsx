@@ -9,6 +9,7 @@ import {
 import { useParams } from "next/dist/client/components/navigation";
 import { useUser } from "@/src/context/UserContext";
 import Header from "@/components/Header";
+import { Client } from "@stomp/stompjs";
 
 
 export default function BillPage() {
@@ -53,6 +54,31 @@ export default function BillPage() {
         OPEN: "bg-green-400",
         SETTLED: "bg-blue-400",
     }[bill.status] ?? "bg-gray-400" : "bg-gray-400";
+
+    useEffect(() => {
+    const client = new Client({
+    brokerURL: "ws://localhost:8000/ws",
+    reconnectDelay: 500,
+    });
+
+    client.onConnect = () => {
+      client.subscribe(`/topic/bills/${billId}`, (message) => {
+        const data = JSON.parse(message.body);
+        console.log("Received WebSocket message:", data);
+        }   
+    ); 
+    };
+
+    client.onStompError = (frame) => {
+    console.error("Broker error:", frame.headers["message"]);
+  };
+
+    client.activate();
+
+    return () => {
+      client.deactivate();
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] px-8 py-8 text-[#e8e8e8]">
