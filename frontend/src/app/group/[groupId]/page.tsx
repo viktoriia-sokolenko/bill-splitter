@@ -3,15 +3,19 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
-  fetchGroups,
   fetchGroup,
   createUser,
   addMemberToGroup,
   type Group as GroupType,
   type User,
-} from "../../lib/graphql";
+} from "../../../lib/graphql";
+import { useParams } from "next/dist/client/components/navigation";
+
 
 export default function GroupPage() {
+  const params = useParams();
+  const groupId = params.groupId as string;
+
   const [group, setGroup] = useState<GroupType | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,26 +27,19 @@ export default function GroupPage() {
   const loadGroup = useCallback(async () => {
     try {
       setError(null);
-      const groups = await fetchGroups();
-      if (groups.length === 0) {
-        setError("No group found. Start the backend and refresh.");
-        setGroup(null);
-        return;
-      }
-      const first = groups[0];
-      const full = await fetchGroup(first.id);
-      setGroup(full);
+      const group = await fetchGroup(groupId);
+      setGroup(group);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load group");
       setGroup(null);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [groupId]);
 
   useEffect(() => {
     loadGroup();
-  }, [loadGroup]);
+  }, [loadGroup, groupId]);
 
   const handleInvite = async () => {
     const trimmed = newMemberName.trim();
@@ -93,7 +90,7 @@ export default function GroupPage() {
           <>
             <h1 className="mb-10 text-3xl font-bold tracking-tight">
               <span className="bg-gradient-to-r from-[#00d9ff] to-[#00ff88] bg-clip-text text-transparent">
-                Bill Group: {group.name}
+                {group.name}
               </span>
             </h1>
 
