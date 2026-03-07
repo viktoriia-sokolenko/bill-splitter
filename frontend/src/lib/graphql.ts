@@ -78,3 +78,26 @@ export async function addMemberToGroup(groupId: string, userId: string): Promise
   );
   return data.addMemberToGroup;
 }
+
+export async function createGroup(name: string, leaderId: string, memberIds: string[]): Promise<Group> {
+  const data = await graphql<{ createGroup: Group }>(
+    `
+      mutation CreateGroup($input: CreateGroupInput!) {
+        createGroup(input: $input) {
+          id
+          name
+          leader {
+            id
+            name
+          }
+          members {
+            id
+            name
+          }
+        }
+      }
+    `,
+    { input: { name, leaderId, memberIds } }
+  );
+  return data.createGroup;
+}

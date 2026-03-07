@@ -30,15 +30,15 @@ export default function Home() {
         </p>
 
         <div className="mb-10 flex justify-center gap-4">
-          <button
-            type="button"
+          <Link
+            href="/add-group"
             className="rounded-xl border-none px-6 py-3 text-base font-semibold text-[#0a0a0f] shadow-none transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] active:translate-y-0"
             style={{
               background: "linear-gradient(135deg, #00d9ff, #0099cc)",
             }}
           >
             Create Group
-          </button>
+          </Link>
           <button
             type="button"
             className="rounded-xl border-2 border-white/20 bg-white/10 px-6 py-3 text-base font-semibold text-[#e8e8e8] transition-all duration-150 hover:-translate-y-0.5 hover:bg-white/20 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] active:translate-y-0"
