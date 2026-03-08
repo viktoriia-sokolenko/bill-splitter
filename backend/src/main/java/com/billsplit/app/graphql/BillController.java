@@ -13,6 +13,9 @@ import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.graphql.data.method.annotation.SchemaMapping;
 import org.springframework.stereotype.Controller;
 
+import com.billsplit.app.service.FuzzyMatch;
+
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -57,6 +60,15 @@ public class BillController {
   @MutationMapping
   public Item claimItem(@Argument Long itemId, @Argument Long userId) {
     return itemService.claimItem(itemId, userId);
+  }
+
+  @QueryMapping
+  public List<Item> searchItems(@Argument Long billId, @Argument String query) {
+    Bill bill = billService.getBillById(billId)
+        .orElseThrow(() -> new RuntimeException("Bill not found"));
+    return bill.getItems().stream()
+        .sorted(Comparator.comparingInt(item -> FuzzyMatch.score(item.getName(), query)))
+        .collect(Collectors.toList());
   }
 
   @SchemaMapping(typeName = "Bill", field = "group")

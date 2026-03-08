@@ -5,8 +5,10 @@ import Link from "next/link";
 import {
     addMemberToGroup,
     type Bill,
+    type Item,
     claimItem,
     fetchBill,
+    searchItems,
 } from "../../../lib/graphql";
 import { useParams } from "next/dist/client/components/navigation";
 import { useUser } from "@/src/context/UserContext";
@@ -24,6 +26,9 @@ export default function BillPage() {
     const [error, setError] = useState<string | null>(null);
     const [processingError, setProcessingError] = useState<string | null>(null);
     const [streamComplete, setStreamComplete] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchResults, setSearchResults] = useState<Item[] | null>(null);
+    const searchTimer = useRef<NodeJS.Timeout | null>(null);
 
     const { user } = useUser();
 
@@ -88,6 +93,18 @@ export default function BillPage() {
         OPEN: "bg-green-400",
         SETTLED: "bg-blue-400",
     }[bill.status] ?? "bg-gray-400" : "bg-gray-400";
+
+    const handleSearch = (value: string) => {
+        setSearchQuery(value);
+        if (searchTimer.current) clearTimeout(searchTimer.current);
+        if (!value.trim()) { setSearchResults(null); return; }
+        searchTimer.current = setTimeout(async () => {
+            try {
+                const results = await searchItems(billId, value.trim());
+                setSearchResults(results);
+            } catch { setSearchResults(null); }
+        }, 300);
+    };
 
     const handleItemClaim = async (itemId: string) => {
         try {
@@ -266,9 +283,17 @@ export default function BillPage() {
                                 )}
                             </h2>
 
-                            {bill.items && bill.items.length > 0 ? (
+                            <input
+                                type="text"
+                                placeholder="Search items (fuzzy match)…"
+                                value={searchQuery}
+                                onChange={(e) => handleSearch(e.target.value)}
+                                className="mb-4 w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-white placeholder-white/40 outline-none focus:border-cyan-400"
+                            />
+
+                            {(searchResults ?? bill.items)?.length > 0 ? (
                                 <div className="flex flex-col gap-3">
-                                    {bill.items.map((item) => (
+                                    {(searchResults ?? bill.items).map((item) => (
                                         <ItemCard
                                             key={item.id}
                                             item={item}

@@ -168,6 +168,25 @@ export async function claimItem(itemId: string, userId: string): Promise<Item> {
   return data.claimItem;
 }
 
+export async function searchItems(billId: string, query: string): Promise<Item[]> {
+  const data = await graphql<{ searchItems: Item[] }>(
+    `
+      query SearchItems($billId: ID!, $query: String!) {
+        searchItems(billId: $billId, query: $query) {
+          id
+          name
+          price
+          quantity
+          status
+          claimedBy { id username }
+        }
+      }
+    `,
+    { billId, query }
+  );
+  return data.searchItems;
+}
+
 export async function editGroup(groupId: string, name: string, memberIds: string[]): Promise<Group> {
   const data = await graphql<{ editGroup: Group }>(
     `

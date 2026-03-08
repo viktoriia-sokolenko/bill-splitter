@@ -55,9 +55,6 @@ Thumbs.db
 *~
 .sublime-workspace
 
-# Claude
-.claude/
-
 # Temporary files
 *.tmp
 *.temp
