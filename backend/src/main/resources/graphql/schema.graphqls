@@ -35,7 +35,7 @@ type Bill {
 type Query {
   users: [User!]!
   user(username: String!): User
-  groups: [Group!]!
+  groups(userId: ID!): [Group!]!
   group(groupId: ID!): Group
   bills: [Bill!]!
   bill(id: ID!): Bill

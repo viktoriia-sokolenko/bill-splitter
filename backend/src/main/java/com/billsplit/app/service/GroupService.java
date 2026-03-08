@@ -28,8 +28,8 @@ public class GroupService {
     this.groupMemberRepository = groupMemberRepository;
   }
 
-  public List<Group> getAllGroups() {
-    return groupRepository.findAll();
+  public List<Group> getGroupsByUserId(Long userId) {
+    return groupRepository.findByMembersUserId(userId);
   }
 
   public Optional<Group> getGroupById(Long groupId) {

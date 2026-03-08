@@ -6,16 +6,17 @@ import { useEffect, useState } from "react";
 import { useUser } from "../context/UserContext";
 
 export default function Home() {
+  const { user, deleteUser } = useUser();
+  const username = user?.username || "Guest";
+  
   const [groups, setGroups] = useState<Group[]>([]);
   useEffect (() => {
-    fetchGroups().then(setGroups).catch((e) => {
+    if (!user) return;
+    fetchGroups(user.id).then(setGroups).catch((e) => {
       console.error("Failed to fetch groups:", e);
       setGroups([]);
     });
-  }, []);
-
-  const { user, deleteUser } = useUser();
-  const username = user?.username || "Guest";
+  }, [user]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] px-8 py-8 text-[#e8e8e8]">

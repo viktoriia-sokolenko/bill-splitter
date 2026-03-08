@@ -21,17 +21,17 @@ async function graphql<T>(query: string, variables?: Record<string, unknown>): P
   return json.data as T;
 }
 
-export async function fetchGroups(): Promise<Group[]> {
+export async function fetchGroups(userId: string): Promise<Group[]> {
   const data = await graphql<{ groups: Group[] }>(`
-    query Groups {
-      groups {
+    query Groups($userId: ID!) {
+      groups(userId: $userId) {
         id
         name
         leader { id username }
         members { id username }
       }
     }
-  `);
+  `, { userId });
   return data.groups;
 }
 

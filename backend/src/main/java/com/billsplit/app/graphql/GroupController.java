@@ -22,8 +22,8 @@ public class GroupController {
     }
 
     @QueryMapping
-    public List<Group> groups() {
-        return groupService.getAllGroups();
+    public List<Group> groups(@Argument Long userId) {
+        return groupService.getGroupsByUserId(userId);
     }
 
     @QueryMapping
