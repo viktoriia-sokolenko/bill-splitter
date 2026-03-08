@@ -80,7 +80,14 @@ public class OcrWorker {
                 publishItemParsed(bill.getId(), item);
             }
 
-            if (parsed.total > 0) bill.setTotal(parsed.total);
+            if (parsed.total > 0) {
+                bill.setTotal(parsed.total);
+            } else if (!parsed.items.isEmpty()) {
+                double sum = parsed.items.stream()
+                    .mapToDouble(item -> item.price * item.quantity)
+                    .sum();
+                bill.setTotal(sum);
+            }
             if (parsed.tax > 0) bill.setTax(parsed.tax);
             if (parsed.tip > 0) bill.setTip(parsed.tip);
 

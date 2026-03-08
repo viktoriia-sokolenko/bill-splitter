@@ -1,7 +1,7 @@
 const GRAPHQL_URL = process.env.NEXT_PUBLIC_GRAPHQL_URL ?? "http://localhost:8000/graphql";
 
 export type User = { id: string; username: string };
-export type Bill = { id: string; total: number; status: string; createdAt?: string | null; receiptUrl?: string; items: Item[]; groupMembers: User[]; group: { id: string; name: string } };
+export type Bill = { id: string; total?: number | null; status: string; createdAt?: string | null; receiptUrl?: string; items: Item[]; groupMembers: User[]; group: { id: string; name: string } };
 export type Group = { id: string; name: string; leader: User; members: User[]; bills?: Bill[] };
 export type Item = { id: string; name: string; price: number; quantity: number; status: string; claimedBy: User | null };
 
