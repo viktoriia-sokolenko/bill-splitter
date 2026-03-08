@@ -27,6 +27,22 @@ public class BillController {
     this.itemService = itemService;
   }
 
+  /** Return total for group page; use sum of items when total is null. */
+  @SchemaMapping(typeName = "Bill", field = "total")
+  public Double total(Bill bill) {
+    if (bill.getTotal() != null && bill.getTotal() > 0) {
+      return bill.getTotal();
+    }
+    List<Item> items = bill.getItems();
+    if (items == null || items.isEmpty()) {
+      return bill.getTotal();
+    }
+    double sum = items.stream()
+        .mapToDouble(item -> (item.getPrice() != null ? item.getPrice() : 0) * (item.getQuantity() != null ? item.getQuantity() : 1))
+        .sum();
+    return sum;
+  }
+
   @QueryMapping
   public List<Bill> bills() {
     return billService.getAllBills();

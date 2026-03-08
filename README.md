@@ -6,10 +6,20 @@ If you are having issues running backend it's because apache maven is not instal
 
 # How to Run
 
+## Prerequisites
+
+- **Redis:** `brew install redis` then `redis-server --daemonize yes` (or `./start-redis.sh`)
+- **Backend `.env`:** Copy `backend/env.example` to `backend/.env` and fill in:
+  - `SUPABASE_DB_URL` – JDBC URL from Supabase (Project Settings → Database)
+  - `SUPABASE_DB_USER` – usually `postgres`
+  - `SUPABASE_DB_PASSWORD`
+  - `GEMINI_API_KEY` – from https://aistudio.google.com/apikeys (for OCR)
+
 ## Frontend
 
 ```bash
 cd frontend
+npm install
 npm run dev
 ```
 

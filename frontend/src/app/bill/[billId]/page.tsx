@@ -22,6 +22,8 @@ export default function BillPage() {
     const [bill, setBill] = useState<Bill | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [processingError, setProcessingError] = useState<string | null>(null);
+    const [streamComplete, setStreamComplete] = useState(false);
 
     const { user } = useUser();
 
@@ -114,6 +116,44 @@ export default function BillPage() {
             client.subscribe(`/topic/bills/${billId}`, (message) => {
                 const payload = JSON.parse(message.body);
                 console.log("Received WebSocket message:", payload);
+
+                // Receipt processing streaming (from OcrWorker)
+                if (payload.status === "ITEM_PARSED") {
+                    const d = payload.data;
+                    if (d?.id) {
+                        setBill((prev) => {
+                            if (!prev) return prev;
+                            const existing = prev.items?.some((i) => i.id === String(d.id)) ?? false;
+                            if (existing) return prev;
+                            const newItem = {
+                                id: String(d.id),
+                                name: d.name ?? "Item",
+                                price: Number(d.price ?? 0),
+                                quantity: Number(d.quantity ?? 1),
+                                status: d.status ?? "available",
+                                claimedBy: null,
+                            };
+                            return { ...prev, items: [...(prev.items ?? []), newItem] };
+                        });
+                    }
+                } else if (payload.status === "COMPLETED") {
+                    const d = payload.data;
+                    const totalFromPayload = d?.total != null ? Number(d.total) : null;
+                    setBill((prev) => {
+                        if (!prev) return prev;
+                        return {
+                            ...prev,
+                            status: "OPEN",
+                            total: totalFromPayload ?? prev.total,
+                        };
+                    });
+                    setStreamComplete(true);
+                    setProcessingError(null);
+                } else if (payload.status === "FAILED") {
+                    setProcessingError(payload.data?.error ?? "Receipt processing failed");
+                }
+
+                // Item claimed / locked (from ItemService)
                 if (payload.eventType === "ITEM_CLAIMED") {
                     setBill((prev) => {
                         if (!prev) return prev;
@@ -121,16 +161,15 @@ export default function BillPage() {
                             item.id === payload.data.itemId ? { ...item, status: "claimed_full", claimedBy: payload.data.claimedBy } : item
                         );
                         return { ...prev, items: updatedItems };
-                    })
-                }
-                else if (payload.eventType === "ITEM_LOCKED") {
+                    });
+                } else if (payload.eventType === "ITEM_LOCKED") {
                     setBill((prev) => {
                         if (!prev) return prev;
                         const updatedItems = prev.items?.map((item) =>
                             item.id === payload.data.itemId ? { ...item, status: "locked" } : item
                         );
                         return { ...prev, items: updatedItems };
-                    })
+                    });
                 }
             });
         };
@@ -169,11 +208,31 @@ export default function BillPage() {
                             </span>
                         </h1>
 
+                        {(bill.status === "PENDING" || bill.status === "PROCESSING") && (
+                            <p className="mb-4 rounded-xl bg-cyan-500/20 px-4 py-3 text-cyan-200">
+                                Processing receipt… items will appear as they are parsed.
+                            </p>
+                        )}
+                        {streamComplete && (
+                            <p className="mb-4 rounded-xl bg-green-500/20 px-4 py-3 text-green-200">
+                                Receipt processed.
+                            </p>
+                        )}
+                        {processingError && (
+                            <p className="mb-4 rounded-xl bg-red-500/20 px-4 py-3 text-red-300">
+                                {processingError}
+                            </p>
+                        )}
+
                         <div className="mb-8 rounded-xl border border-white/10 bg-white/5 px-5 py-4">
                             <div className="flex justify-between mb-2">
                                 <span className="text-white/70">Total</span>
                                 <span className="font-semibold text-lg">
-                                    ${bill.total?.toFixed(2)}
+                                    {bill.total != null
+                                        ? `$${bill.total.toFixed(2)}`
+                                        : bill.items?.length
+                                            ? `$${(bill.items.reduce((sum, i) => sum + i.price * (i.quantity || 1), 0)).toFixed(2)}`
+                                            : "—"}
                                 </span>
                             </div>
 
@@ -197,23 +256,31 @@ export default function BillPage() {
                             </div>
                         </div>
 
-                        {bill.items && bill.items.length > 0 && (
-                            <div>
-                                <h2 className="mb-4 text-lg font-semibold text-white/80">
-                                    Bill Items
-                                </h2>
+                        <div>
+                            <h2 className="mb-4 text-lg font-semibold text-white/80">
+                                Bill Items
+                                {(bill.status === "PENDING" || bill.status === "PROCESSING") && bill.items?.length !== undefined && (
+                                    <span className="ml-2 text-sm font-normal text-white/60">
+                                        ({bill.items.length} so far)
+                                    </span>
+                                )}
+                            </h2>
 
+                            {bill.items && bill.items.length > 0 ? (
                                 <div className="flex flex-col gap-3">
                                     {bill.items.map((item) => (
                                         <ItemCard
                                             key={item.id}
                                             item={item}
                                             onClaim={handleItemClaim}
+                                            claimDisabled={bill.status !== "OPEN"}
                                         />
                                     ))}
                                 </div>
-                            </div>
-                        )}
+                            ) : (bill.status === "PENDING" || bill.status === "PROCESSING") ? (
+                                <p className="text-white/50">Waiting for items…</p>
+                            ) : null}
+                        </div>
                     </>
                 )}
             </div>

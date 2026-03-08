@@ -3,17 +3,19 @@ import { Item } from "@/src/lib/graphql";
 type ItemCardProps = {
   item: Item;
   onClaim: (id: string) => void;
+  claimDisabled?: boolean;
 };
 
-export default function ItemCard({ item, onClaim }: ItemCardProps) {
+export default function ItemCard({ item, onClaim, claimDisabled }: ItemCardProps) {
   const renderAction = () => {
     switch (item.status) {
       case "available":
         return (
           <button
             type="button"
-            onClick={() => onClaim(item.id)}
-            className="rounded-lg bg-gradient-to-r from-[#00d9ff] to-[#00ff88] px-3 py-1 text-sm font-semibold text-black hover:opacity-90 transition"
+            onClick={() => !claimDisabled && onClaim(item.id)}
+            disabled={claimDisabled}
+            className="rounded-lg bg-gradient-to-r from-[#00d9ff] to-[#00ff88] px-3 py-1 text-sm font-semibold text-black hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Claim
           </button>
