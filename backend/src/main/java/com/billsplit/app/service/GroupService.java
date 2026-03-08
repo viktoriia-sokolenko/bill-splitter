@@ -11,7 +11,11 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.transaction.annotation.Transactional;
+
+
 @Service
+@Transactional
 public class GroupService {
 
   private final GroupRepository groupRepository;
@@ -68,5 +72,17 @@ public class GroupService {
     } else {
         return group;
     }
+  }
+
+  public Group removeMemberFromGroup(Long groupId, Long userId) {
+    Group group = groupRepository.findById(groupId)
+        .orElseThrow(() -> new RuntimeException("Group not found"));
+    User user = userRepository.findById(userId)
+        .orElseThrow(() -> new RuntimeException("User not found"));
+
+    group.removeMember(user);
+
+    groupMemberRepository.deleteByGroupIdAndUserId(groupId, userId);
+    return groupRepository.save(group);
   }
 }

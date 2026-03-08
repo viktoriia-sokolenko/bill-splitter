@@ -54,4 +54,9 @@ public class GroupController {
     public Group addMemberToGroup(@Argument Long groupId, @Argument Long userId) {
         return groupService.addMemberToGroup(groupId, userId);
     }
+
+    @MutationMapping
+    public Group removeMemberFromGroup(@Argument Long groupId, @Argument Long userId) {
+        return groupService.removeMemberFromGroup(groupId, userId);
+    }
 }

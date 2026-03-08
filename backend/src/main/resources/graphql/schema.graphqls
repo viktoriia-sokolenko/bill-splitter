@@ -53,5 +53,6 @@ type Mutation {
   deleteGroup(groupId: ID!): Boolean!
   addMemberToGroup(groupId: ID!, userId: ID!): Group!
   claimItem(itemId: ID!, userId: ID!): Item!
+  removeMemberFromGroup(groupId: ID!, userId: ID!): Group!
 }
 

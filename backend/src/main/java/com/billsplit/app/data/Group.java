@@ -50,4 +50,8 @@ public class Group {
         GroupMember member = new GroupMember(this, user);
         members.add(member);
     }
+
+    public void removeMember(User user) {
+        members.removeIf(m -> m.getUser().equals(user));
+    }
 }
