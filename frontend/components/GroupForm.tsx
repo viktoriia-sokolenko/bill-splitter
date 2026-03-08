@@ -1,22 +1,19 @@
 import { useState } from "react";
 
 type GroupFormProps = {
-  onSubmit: (group: { name: string; leader: string; members: string[] }) => void;
+  onSubmit: (group: { name: string; members: string[] }) => void;
   initialName?: string;
-  initialLeader?: string;
   initialGroupMembers?: string[];
 };
 
 export default function GroupForm({
   onSubmit,
   initialName,
-  initialLeader,
   initialGroupMembers,
 }: GroupFormProps) {
   const isEditMode = Boolean(initialName);
 
   const [name, setName] = useState(initialName ?? "");
-  const [leader, setLeader] = useState(initialLeader ?? "");
   const [members, setMembers] = useState<string[]>(initialGroupMembers ?? []);
   const [memberInput, setMemberInput] = useState("");
 
@@ -56,8 +53,7 @@ export default function GroupForm({
 
     onSubmit({
       name,
-      members: allMembers,
-      leader: leader,
+      members: allMembers
     });
   };
 
@@ -77,21 +73,6 @@ export default function GroupForm({
             required
             onChange={(e) => setName(e.target.value)}
             placeholder="Enter group name"
-            className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-[#e8e8e8] placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#00d9ff]"
-            />
-        </div>
-
-        <div>
-            <label className="block text-sm font-medium mb-1 text-white/70">
-            Group Leader
-            </label>
-
-            <input
-            type="text"
-            value={leader}
-            required
-            onChange={(e) => setLeader(e.target.value)}
-            placeholder="Enter leader name"
             className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-[#e8e8e8] placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#00d9ff]"
             />
         </div>

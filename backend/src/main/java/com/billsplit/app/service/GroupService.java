@@ -41,6 +41,7 @@ public class GroupService {
         .orElseThrow(() -> new RuntimeException("User not found"));
 
     Group group = new Group(name, leader);
+    group.addMember(leader);
 
     for (Long memberId : memberIds) {
         User user = userRepository.findById(memberId)
