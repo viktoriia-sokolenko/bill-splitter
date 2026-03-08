@@ -60,7 +60,13 @@ public class GroupService {
         .orElseThrow(() -> new RuntimeException("Group not found"));
     User user = userRepository.findById(userId)
         .orElseThrow(() -> new RuntimeException("User not found"));
+    
+    boolean alreadyMember = groupMemberRepository.existsByGroupIdAndUserId(groupId, userId);
+    if (!alreadyMember) { 
     group.addMember(user);
     return groupRepository.save(group);
+    } else {
+        return group;
+    }
   }
 }
