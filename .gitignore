@@ -19,7 +19,9 @@ out/
 build/
 
 # Environment variables
-.env*
+.env
+.env.local
+.env.*.local
 
 # Vercel
 .vercel
@@ -73,6 +75,9 @@ target/
 !.mvn/wrapper/maven-wrapper.jar
 hs_err_pid*
 replay_pid*
+
+# Receipt uploads
+receipts/
 
 # Spring Boot H2 Database
 *.mv.db
