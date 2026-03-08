@@ -47,9 +47,15 @@ input CreateGroupInput {
   memberIds: [ID!]
 }
 
+input EditGroupInput {
+  name: String!
+  memberIds: [ID!]
+}
+
 type Mutation {
   createUser(username: String!, preferences: String): User
   createGroup(input: CreateGroupInput!): Group
+  editGroup(groupId: ID!, input: EditGroupInput!): Group
   deleteGroup(groupId: ID!): Boolean!
   addMemberToGroup(groupId: ID!, userId: ID!): Group!
   claimItem(itemId: ID!, userId: ID!): Item!

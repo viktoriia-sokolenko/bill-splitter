@@ -167,3 +167,20 @@ export async function claimItem(itemId: string, userId: string): Promise<Item> {
   );
   return data.claimItem;
 }
+
+export async function editGroup(groupId: string, name: string, memberIds: string[]): Promise<Group> {
+  const data = await graphql<{ editGroup: Group }>(
+    `
+      mutation EditGroup($groupId: ID!, $input: EditGroupInput!) {
+        editGroup(groupId: $groupId, input: $input) {
+          id
+          name
+          leader { id username }
+          members { id username }
+        }
+      }
+    `,
+    { groupId, input: { name, memberIds } }
+  );
+  return data.editGroup;
+}

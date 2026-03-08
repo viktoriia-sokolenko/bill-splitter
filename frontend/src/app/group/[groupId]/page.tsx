@@ -157,6 +157,11 @@ export default function GroupPage() {
                   {uploadSubmitting ? "Uploading…" : "Import Receipt"}
                 </button>
               )}
+              {isLeader && (
+                <Link href={`/edit-group/${group.id}`} className="rounded-xl border-none px-6 py-3 text-base font-semibold text-[#0a0a0f] shadow-none transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0" style={{ background: "linear-gradient(135deg, #00d9ff, #0099cc)" }}>
+                  Edit Group
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => setShowInviteModal(true)}

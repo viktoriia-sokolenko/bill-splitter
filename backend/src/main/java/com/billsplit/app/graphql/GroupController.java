@@ -37,6 +37,11 @@ public class GroupController {
         return groupService.createGroup(input.getName(), input.getLeaderId(), input.getMemberIds());
     }
 
+    @MutationMapping
+    public Group editGroup(@Argument Long groupId, @Argument EditGroupInput input) {
+        return groupService.editGroup(groupId, input.getName(), input.getMemberIds());
+    }
+
     @SchemaMapping(typeName = "Group", field = "members")
     public List<User> getMembers(Group group) {
         return group.getMembers()

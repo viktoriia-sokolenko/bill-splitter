@@ -45,13 +45,10 @@ export default function BillPage() {
         loadBill();
     }, [loadBill]);
 
-    const hasAttemptedJoin = useRef(false);
+    const hasAttemptedAddUser = useRef(false);
 
     useEffect(() => {
         const addUserToGroup = async () => {
-            console.log("Checking if user is a member of the bill's group");
-            console.log("Bill:", bill);
-
             if (!bill || !user) return;
 
             if (bill.groupMembers.some((m) => m.username === user.username)) {
@@ -67,11 +64,11 @@ export default function BillPage() {
         };
 
         if (!bill || !user) return;
-        if (hasAttemptedJoin.current) return;
+        if (hasAttemptedAddUser.current) return;
 
         console.log("Attempting to add user to group if not a member");
 
-        hasAttemptedJoin.current = true;
+        hasAttemptedAddUser.current = true;
         addUserToGroup();
     }, [bill, user]);
 
@@ -125,7 +122,16 @@ export default function BillPage() {
                         );
                         return { ...prev, items: updatedItems };
                     })
-                    }
+                }
+                else if (payload.eventType === "ITEM_LOCKED") {
+                    setBill((prev) => {
+                        if (!prev) return prev;
+                        const updatedItems = prev.items?.map((item) =>
+                            item.id === payload.data.itemId ? { ...item, status: "locked" } : item
+                        );
+                        return { ...prev, items: updatedItems };
+                    })
+                }
             });
         };
 

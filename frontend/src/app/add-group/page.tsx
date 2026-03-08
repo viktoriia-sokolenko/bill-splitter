@@ -7,8 +7,6 @@ import GroupForm from "@/components/GroupForm";
 import Header from "@/components/Header";
 import { useUser } from "@/src/context/UserContext";
 
-const API_URL = process.env.API_URL || "http://127.0.0.1:8000/graphql";
-
 type Status = "idle" | "submitting" | "success" | "error";
 
 export default function AddGroupPage() {

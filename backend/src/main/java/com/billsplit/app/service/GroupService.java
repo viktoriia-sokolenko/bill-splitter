@@ -60,6 +60,25 @@ public class GroupService {
     return true;
   }
 
+  public Group editGroup(Long groupId, String name, List<Long> memberIds) {
+    Group group = groupRepository.findById(groupId)
+        .orElseThrow(() -> new RuntimeException("Group not found"));
+
+    if (name != null) {
+        group.setName(name);
+    }
+
+    if (memberIds != null) {
+        group.getMembers().clear();
+        for (Long memberId : memberIds) {
+            User user = userRepository.findById(memberId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+            group.addMember(user);
+        }
+    }
+    return groupRepository.save(group);
+  }
+
   public Group addMemberToGroup(Long groupId, Long userId) {
     Group group = groupRepository.findById(groupId)
         .orElseThrow(() -> new RuntimeException("Group not found"));
