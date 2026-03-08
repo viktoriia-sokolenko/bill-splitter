@@ -28,7 +28,7 @@ public class DataSeeder implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         if (groupRepository.findAll().isEmpty()) {
-            User leader = new User("Default Leader", null);
+            User leader = new User("Default Leader");
             leader = userRepository.save(leader);
             Group group = new Group("Mock Bill Group", leader);
             group.addMember(leader);

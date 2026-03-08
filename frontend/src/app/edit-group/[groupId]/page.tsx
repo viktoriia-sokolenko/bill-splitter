@@ -48,7 +48,7 @@ export default function EditGroupPage() {
                 form.members.length > 0
                     ? await Promise.all(
                             form.members.map((username) =>
-                                createUser(username, null).then((u) => u.id)
+                                createUser(username).then((u) => u.id)
                             )
                         )
                     : [];

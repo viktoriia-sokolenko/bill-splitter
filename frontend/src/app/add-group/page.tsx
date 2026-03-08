@@ -34,7 +34,7 @@ export default function AddGroupPage() {
       members.length > 0
         ? await Promise.all(
             members.map((memberName) =>
-              createUser(memberName, null).then((user) => user.id)
+              createUser(memberName).then((user) => user.id)
             )
           )
         : [];

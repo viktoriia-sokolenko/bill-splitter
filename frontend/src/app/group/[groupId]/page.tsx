@@ -64,7 +64,7 @@ export default function GroupPage() {
     setInviteError(null);
     setInviteSubmitting(true);
     try {
-      const user = await createUser(username, null);
+      const user = await createUser(username);
       await addMemberToGroup(group.id, user.id);
       const updated = await fetchGroup(group.id);
       setGroup(updated);

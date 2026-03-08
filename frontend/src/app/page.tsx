@@ -8,7 +8,7 @@ import { useUser } from "../context/UserContext";
 export default function Home() {
   const { user, deleteUser } = useUser();
   const username = user?.username || "Guest";
-  
+
   const [groups, setGroups] = useState<Group[]>([]);
   useEffect (() => {
     if (!user) return;
@@ -29,10 +29,6 @@ export default function Home() {
 
         <p className="mb-6 text-center text-xl font-semibold text-[#00d9ff]">
           Welcome, {username}!
-        </p>
-
-        <p className="mb-6 text-center text-xl font-semibold text-[#ff4d4d]">
-          You owe $47.23
         </p>
 
         <div className="mb-10 flex justify-center gap-4">
