@@ -31,8 +31,8 @@ public class UserController {
     }
 
     @MutationMapping
-    public User createUser(@Argument String username, @Argument String preferences) {
-        return userService.createOrUpdateUser(username, preferences);
+    public User createUser(@Argument String username) {
+        return userService.createUser(username);
     }
 
 

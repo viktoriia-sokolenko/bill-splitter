@@ -22,8 +22,8 @@ public class GroupController {
     }
 
     @QueryMapping
-    public List<Group> groups() {
-        return groupService.getAllGroups();
+    public List<Group> groups(@Argument Long userId) {
+        return groupService.getGroupsByUserId(userId);
     }
 
     @QueryMapping
@@ -35,6 +35,11 @@ public class GroupController {
     @MutationMapping
     public Group createGroup(@Argument GroupInput input) {
         return groupService.createGroup(input.getName(), input.getLeaderId(), input.getMemberIds());
+    }
+
+    @MutationMapping
+    public Group editGroup(@Argument Long groupId, @Argument EditGroupInput input) {
+        return groupService.editGroup(groupId, input.getName(), input.getMemberIds());
     }
 
     @SchemaMapping(typeName = "Group", field = "members")
@@ -53,5 +58,10 @@ public class GroupController {
     @MutationMapping
     public Group addMemberToGroup(@Argument Long groupId, @Argument Long userId) {
         return groupService.addMemberToGroup(groupId, userId);
+    }
+
+    @MutationMapping
+    public Group removeMemberFromGroup(@Argument Long groupId, @Argument Long userId) {
+        return groupService.removeMemberFromGroup(groupId, userId);
     }
 }

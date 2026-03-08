@@ -28,22 +28,17 @@ public class UserService {
     return userRepository.findByUsername(username);
   }
 
-  public User createOrUpdateUser(String username, String preferences) {
+  public User createUser(String username) {
 
     Optional<User> existingUser = userRepository.findByUsername(username);
 
     if (existingUser.isPresent()) {
         User user = existingUser.get();
-        if (preferences != null) {
-          user.setPreferences(preferences);
-          return userRepository.save(user);
-        } else {
-          return user;
-        }
+        return user;
+    } else {
+        User user = new User(username);
+        return userRepository.save(user);
     }
-
-    User user = new User(username, preferences);
-    return userRepository.save(user);
   }
 
 }

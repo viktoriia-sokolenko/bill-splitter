@@ -8,4 +8,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface GroupMemberRepository extends JpaRepository<GroupMember, Long> {
   List<GroupMember> findAll();
+  boolean existsByGroupIdAndUserId(Long groupId, Long userId);
+  void deleteByGroupIdAndUserId(Long groupId, Long userId);
 }

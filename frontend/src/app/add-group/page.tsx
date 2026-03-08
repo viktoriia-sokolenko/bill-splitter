@@ -7,8 +7,6 @@ import GroupForm from "@/components/GroupForm";
 import Header from "@/components/Header";
 import { useUser } from "@/src/context/UserContext";
 
-const API_URL = process.env.API_URL || "http://127.0.0.1:8000/graphql";
-
 type Status = "idle" | "submitting" | "success" | "error";
 
 export default function AddGroupPage() {
@@ -19,26 +17,29 @@ export default function AddGroupPage() {
 
   const { user } = useUser();
 
-  const handleAddGroup = async (group: { name: string; leader: string; members: string[] }) => {
+  const handleAddGroup = async (group: { name: string; members: string[] }) => {
   if (status === "submitting" || status === "success") return;
+
+  if (!user) {
+    setError("You must be logged in to create a group");
+    return;
+  }
 
   setStatus("submitting");
 
   try {
-    const { name, leader, members } = group;
-
-    const leaderUser = await createUser(leader, null);
+    const { name, members } = group;
 
     const memberIds: string[] =
       members.length > 0
         ? await Promise.all(
             members.map((memberName) =>
-              createUser(memberName, null).then((user) => user.id)
+              createUser(memberName).then((user) => user.id)
             )
           )
         : [];
 
-    const createdGroup = await createGroup(name, leaderUser.id, memberIds);
+    const createdGroup = await createGroup(name, user.id, memberIds);
 
     if (!createdGroup) {
       throw new Error("Failed to create group");

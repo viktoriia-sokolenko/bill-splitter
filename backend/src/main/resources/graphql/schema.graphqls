@@ -1,7 +1,6 @@
 type User {
   id: ID!
   username: String!
-  preferences: String
 }
 
 type Group {
@@ -35,7 +34,7 @@ type Bill {
 type Query {
   users: [User!]!
   user(username: String!): User
-  groups: [Group!]!
+  groups(userId: ID!): [Group!]!
   group(groupId: ID!): Group
   bills: [Bill!]!
   bill(id: ID!): Bill
@@ -47,11 +46,18 @@ input CreateGroupInput {
   memberIds: [ID!]
 }
 
+input EditGroupInput {
+  name: String!
+  memberIds: [ID!]
+}
+
 type Mutation {
-  createUser(username: String!, preferences: String): User
+  createUser(username: String!): User
   createGroup(input: CreateGroupInput!): Group
+  editGroup(groupId: ID!, input: EditGroupInput!): Group
   deleteGroup(groupId: ID!): Boolean!
   addMemberToGroup(groupId: ID!, userId: ID!): Group!
   claimItem(itemId: ID!, userId: ID!): Item!
+  removeMemberFromGroup(groupId: ID!, userId: ID!): Group!
 }
 

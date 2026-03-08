@@ -1,6 +1,6 @@
 const GRAPHQL_URL = process.env.NEXT_PUBLIC_GRAPHQL_URL ?? "http://localhost:8000/graphql";
 
-export type User = { id: string; username: string; preferences: string | null };
+export type User = { id: string; username: string };
 export type Bill = { id: string; total: number; status: string; createdAt?: string | null; receiptUrl?: string; items: Item[]; groupMembers: User[]; group: { id: string; name: string } };
 export type Group = { id: string; name: string; leader: User; members: User[]; bills?: Bill[] };
 export type Item = { id: string; name: string; price: number; quantity: number; status: string; claimedBy: User | null };
@@ -21,17 +21,18 @@ async function graphql<T>(query: string, variables?: Record<string, unknown>): P
   return json.data as T;
 }
 
-export async function fetchGroups(): Promise<Group[]> {
-  const data = await graphql<{ groups: Group[] }>(`
-    query Groups {
-      groups {
+export async function fetchGroups(userId: string): Promise<Group[]> {
+  const data = await graphql<{ groups: Group[] }>(
+    `
+    query Groups($userId: ID!) {
+      groups(userId: $userId) {
         id
         name
         leader { id username }
         members { id username }
       }
     }
-  `);
+  `, { userId });
   return data.groups;
 }
 
@@ -53,18 +54,17 @@ export async function fetchGroup(groupId: string): Promise<Group> {
   return data.group;
 }
 
-export async function createUser(username: string, preferences: string | null): Promise<User> {
+export async function createUser(username: string): Promise<User> {
   const data = await graphql<{ createUser: User }>(
     `
-      mutation CreateUser($username: String!, $preferences: String) {
-        createUser(username: $username, preferences: $preferences) {
+      mutation CreateUser($username: String!) {
+        createUser(username: $username) {
           id
           username
-          preferences
         }
       }
     `,
-    { username, preferences }
+    { username }
   );
   return data.createUser;
 }
@@ -166,4 +166,21 @@ export async function claimItem(itemId: string, userId: string): Promise<Item> {
     { itemId, userId }
   );
   return data.claimItem;
+}
+
+export async function editGroup(groupId: string, name: string, memberIds: string[]): Promise<Group> {
+  const data = await graphql<{ editGroup: Group }>(
+    `
+      mutation EditGroup($groupId: ID!, $input: EditGroupInput!) {
+        editGroup(groupId: $groupId, input: $input) {
+          id
+          name
+          leader { id username }
+          members { id username }
+        }
+      }
+    `,
+    { groupId, input: { name, memberIds } }
+  );
+  return data.editGroup;
 }
