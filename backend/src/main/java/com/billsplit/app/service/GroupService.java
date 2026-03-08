@@ -66,24 +66,18 @@ public class GroupService {
     User user = userRepository.findById(userId)
         .orElseThrow(() -> new RuntimeException("User not found"));
     
-    boolean alreadyMember = groupMemberRepository.existsByGroupIdAndUserId(groupId, userId);
-    if (!alreadyMember) { 
     group.addMember(user);
     return groupRepository.save(group);
-    } else {
-        return group;
-    }
   }
 
   public Group removeMemberFromGroup(Long groupId, Long userId) {
-    Group group = groupRepository.findById(groupId)
-        .orElseThrow(() -> new RuntimeException("Group not found"));
-    User user = userRepository.findById(userId)
-        .orElseThrow(() -> new RuntimeException("User not found"));
+      Group group = groupRepository.findById(groupId)
+          .orElseThrow(() -> new RuntimeException("Group not found"));
 
-    group.removeMember(user);
+      User user = userRepository.findById(userId)
+          .orElseThrow(() -> new RuntimeException("User not found"));
 
-    groupMemberRepository.deleteByGroupIdAndUserId(groupId, userId);
-    return groupRepository.save(group);
+      group.removeMember(user);
+      return groupRepository.save(group);
   }
 }

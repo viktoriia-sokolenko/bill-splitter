@@ -20,7 +20,7 @@ public class Group {
     @ManyToOne
     private User leader;
 
-    @OneToMany(mappedBy = "group", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "group", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<GroupMember> members = new ArrayList<>();
 
     @OneToMany(mappedBy = "group", cascade = CascadeType.ALL)
@@ -47,11 +47,13 @@ public class Group {
     public void setMembers(List<GroupMember> members) { this.members = members; }
 
     public void addMember(User user) {
-        GroupMember member = new GroupMember(this, user);
-        members.add(member);
+        boolean exists = members.stream()
+            .anyMatch(m -> m.getUser().getId().equals(user.getId()));
+        if (exists) return;
+        members.add(new GroupMember(this, user));
     }
 
     public void removeMember(User user) {
-        members.removeIf(m -> m.getUser().equals(user));
+        members.removeIf(m -> m.getUser().getId().equals(user.getId()));
     }
 }
