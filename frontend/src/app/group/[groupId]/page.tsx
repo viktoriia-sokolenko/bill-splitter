@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   fetchGroup,
   createUser,
@@ -9,6 +10,7 @@ import {
   type Group as GroupType,
   type User,
 } from "../../../lib/graphql";
+import { uploadReceipt } from "@/src/lib/api";
 import { useParams } from "next/dist/client/components/navigation";
 import BillCard from "@/components/BillCard";
 import Header from "@/components/Header";
@@ -17,6 +19,7 @@ import { useUser } from "@/src/context/UserContext";
 
 export default function GroupPage() {
   const params = useParams();
+  const router = useRouter();
   const groupId = params.groupId as string;
 
   const [group, setGroup] = useState<GroupType | null>(null);
@@ -26,8 +29,13 @@ export default function GroupPage() {
   const [newMemberName, setNewMemberName] = useState("");
   const [inviteSubmitting, setInviteSubmitting] = useState(false);
   const [inviteError, setInviteError] = useState<string | null>(null);
+  const [uploadSubmitting, setUploadSubmitting] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { user } = useUser();
+
+  const isLeader = user?.id && group?.leader?.id && user.id === group.leader.id;
   
   const loadGroup = useCallback(async () => {
     try {
@@ -75,6 +83,28 @@ export default function GroupPage() {
     setInviteError(null);
   };
 
+  const handleImportReceiptClick = () => {
+    setUploadError(null);
+    fileInputRef.current?.click();
+  };
+
+  const handleReceiptFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !group) return;
+    e.target.value = "";
+
+    setUploadError(null);
+    setUploadSubmitting(true);
+    try {
+      const { billId } = await uploadReceipt(group.id, file);
+      router.push(`/bill/${billId}`);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Failed to upload receipt");
+    } finally {
+      setUploadSubmitting(false);
+    }
+  };
+
   const members: User[] = group?.members ?? [];
 
   return (
@@ -98,16 +128,46 @@ export default function GroupPage() {
               </span>
             </h1>
 
-            <button
-              type="button"
-              onClick={() => setShowInviteModal(true)}
-              className="mb-6 rounded-xl border-none px-6 py-3 text-base font-semibold text-[#0a0a0f] shadow-none transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] active:translate-y-0"
-              style={{
-                background: "linear-gradient(135deg, #00d9ff, #0099cc)",
-              }}
-            >
-              Invite to group
-            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,.pdf"
+              className="hidden"
+              onChange={handleReceiptFileChange}
+              disabled={uploadSubmitting}
+            />
+
+            {uploadError && (
+              <p className="mb-4 rounded-xl bg-red-500/20 px-4 py-3 text-red-300">
+                {uploadError}
+              </p>
+            )}
+
+            <div className="mb-6 flex flex-wrap gap-3">
+              {isLeader && (
+                <button
+                  type="button"
+                  onClick={handleImportReceiptClick}
+                  disabled={uploadSubmitting}
+                  className="rounded-xl border-none px-6 py-3 text-base font-semibold text-[#0a0a0f] shadow-none transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                  style={{
+                    background: "linear-gradient(135deg, #00ff88, #00cc6a)",
+                  }}
+                >
+                  {uploadSubmitting ? "Uploading…" : "Import Receipt"}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowInviteModal(true)}
+                className="rounded-xl border-none px-6 py-3 text-base font-semibold text-[#0a0a0f] shadow-none transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] active:translate-y-0"
+                style={{
+                  background: "linear-gradient(135deg, #00d9ff, #0099cc)",
+                }}
+              >
+                Invite to group
+              </button>
+            </div>
 
             {group.leader && (
               <div className="mb-6">

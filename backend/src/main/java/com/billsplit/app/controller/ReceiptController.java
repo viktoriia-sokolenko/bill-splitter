@@ -7,7 +7,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -40,38 +39,53 @@ public class ReceiptController {
     @PostMapping("/upload")
     public ResponseEntity<?> uploadReceipt(
             @RequestParam("file") MultipartFile file,
-            @RequestParam("groupId") Long groupId) throws IOException {
+            @RequestParam("groupId") Long groupId) {
 
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
+        try {
+            if (file == null || file.isEmpty()) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("message", "No file provided"));
+            }
 
-        // Save file to disk
-        Path dir = Paths.get(uploadDir).toAbsolutePath();
-        Files.createDirectories(dir);
-        String filename = UUID.randomUUID() + "_" + file.getOriginalFilename();
-        Path filePath = dir.resolve(filename);
-        Files.copy(file.getInputStream(), filePath);
+            Group group = groupRepository.findById(groupId)
+                    .orElseThrow(() -> new IllegalArgumentException("Group not found: " + groupId));
 
-        // Create bill
-        Bill bill = new Bill();
-        bill.setGroup(group);
-        bill.setStatus("PENDING");
-        bill.setReceiptUrl(filePath.toString());
-        bill = billRepository.save(bill);
+            // Save file to disk
+            Path dir = Paths.get(uploadDir).toAbsolutePath();
+            Files.createDirectories(dir);
+            String originalName = file.getOriginalFilename();
+            String filename = UUID.randomUUID() + "_" + (originalName != null ? originalName : "receipt");
+            Path filePath = dir.resolve(filename);
+            Files.copy(file.getInputStream(), filePath);
 
-        // Create job
-        Job job = new Job();
-        job.setBill(bill);
-        job.setStatus("PENDING");
-        job = jobRepository.save(job);
+            // Create bill
+            Bill bill = new Bill();
+            bill.setGroup(group);
+            bill.setStatus("PENDING");
+            bill.setReceiptUrl(filePath.toString());
+            bill = billRepository.save(bill);
 
-        // Queue for processing
-        redis.opsForList().rightPush(QUEUE_KEY, bill.getId().toString());
+            // Create job
+            Job job = new Job();
+            job.setBill(bill);
+            job.setStatus("PENDING");
+            job = jobRepository.save(job);
 
-        return ResponseEntity.ok(Map.of(
-                "billId", bill.getId(),
-                "jobId", job.getId(),
-                "status", "PENDING"
-        ));
+            // Queue for processing
+            redis.opsForList().rightPush(QUEUE_KEY, bill.getId().toString());
+
+            return ResponseEntity.ok(Map.of(
+                    "billId", bill.getId(),
+                    "jobId", job.getId(),
+                    "status", "PENDING"
+            ));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", e.getMessage()));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500)
+                    .body(Map.of("message", e.getClass().getSimpleName() + ": " + e.getMessage()));
+        }
     }
 }

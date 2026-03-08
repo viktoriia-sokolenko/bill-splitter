@@ -28,7 +28,7 @@ export default function BillCard({ bill }: Props) {
         <span className={`h-3 w-3 rounded-full ${statusColor}`} />
         <div className="flex flex-col">
           <span className="text-lg font-semibold">
-            ${bill.total.toFixed(2)}
+            ${bill.total != null ? bill.total.toFixed(2) : "—"}
           </span>
           <span className="text-sm text-white/60">
             {formattedDate}
