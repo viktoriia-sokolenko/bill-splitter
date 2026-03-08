@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import {
+    addMemberToGroup,
     type Bill,
     claimItem,
     fetchBill,
@@ -24,6 +25,8 @@ export default function BillPage() {
 
     const { user } = useUser();
 
+    const groupId = bill?.group.id;
+
     const loadBill = useCallback(async () => {
         try {
             setError(null);
@@ -41,6 +44,36 @@ export default function BillPage() {
     useEffect(() => {
         loadBill();
     }, [loadBill]);
+
+    const hasAttemptedJoin = useRef(false);
+
+    useEffect(() => {
+        const addUserToGroup = async () => {
+            console.log("Checking if user is a member of the bill's group");
+            console.log("Bill:", bill);
+
+            if (!bill || !user) return;
+
+            if (bill.groupMembers.some((m) => m.username === user.username)) {
+                return;
+            }
+
+            try {
+                const changedGroup = await addMemberToGroup(bill.group.id, user.id);
+                console.log("Added user to group:", changedGroup);
+            } catch (e) {
+                setError(e instanceof Error ? e.message : "Failed to add user to group");
+            }
+        };
+
+        if (!bill || !user) return;
+        if (hasAttemptedJoin.current) return;
+
+        console.log("Attempting to add user to group if not a member");
+
+        hasAttemptedJoin.current = true;
+        addUserToGroup();
+    }, [bill, user]);
 
     const formattedDate =
         bill?.createdAt &&
