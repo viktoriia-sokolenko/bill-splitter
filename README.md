@@ -1,10 +1,11 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/NA35YsxO)
 [![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=22644172&assignment_repo_type=AssignmentRepo)
 
-# Notes: ! Pretty sure the webapp doesn't work on network only localhost for now. To be fixed. 
-If you are having issues running backend it's because apache maven is not installed. See below.  
-
 # How to Run
+
+```bash
+./start.sh
+```
 
 ## Prerequisites
 
@@ -29,10 +30,11 @@ Then open [http://localhost:3000](http://localhost:3000).
 
 ```bash
 cd backend
+./mvnw clean install
 ./mvnw spring-boot:run
 ```
 
-The API runs at [http://localhost:8000](http://localhost:8000); GraphiQL at [http://localhost:8000/graphiql](http://localhost:8000/graphiql).
+The API runs at [http://localhost:8000/graphql](http://localhost:8000/graphql); GraphiQL at [http://localhost:8000](http://localhost:8000).
 
 ---
 

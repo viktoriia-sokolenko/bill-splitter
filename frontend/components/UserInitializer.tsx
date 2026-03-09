@@ -13,9 +13,10 @@ export default function UserInitializer({
   const { user, setUser, saveUser } = useUser();
   const [initialized, setInitialized] = useState(false);
 
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
     const stored = localStorage.getItem("user");
-    console.log("Initializing user from localStorage:", stored);
 
     if (stored) {
       const parsedUser = JSON.parse(stored);
@@ -28,8 +29,14 @@ export default function UserInitializer({
   }, [setUser]);
 
   const handleSubmit = async (username: string) => {
-    const user: User = await createUser(username, null);
-    saveUser(user);
+    try {
+      const user: User = await createUser(username);
+      saveUser(user);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to create user");
+      return;
+    }
   };
 
   if (!initialized) return null;
@@ -42,7 +49,8 @@ export default function UserInitializer({
         </h2>
 
         <UsernamePrompt onSubmit={handleSubmit} />
-    </div>
+        {error && <p className="text-red-500 text-center">{error}</p>}
+      </div>
     );
   }
 

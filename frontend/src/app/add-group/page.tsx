@@ -45,6 +45,7 @@ export default function AddGroupPage() {
       throw new Error("Failed to create group");
     }
     setStatus("success");
+    setError(null);
     router.push(`/group/${createdGroup.id}`);
   } catch (e) {
     setError(e instanceof Error ? e.message : "Failed to add group");

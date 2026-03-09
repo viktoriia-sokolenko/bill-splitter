@@ -15,9 +15,9 @@ async function graphql<T>(query: string, variables?: Record<string, unknown>): P
   const json = (await res.json()) as { data?: T; errors?: { message: string }[] };
   if (json.errors?.length) {
     console.error("GraphQL errors:", json.errors);
-    throw new Error(json.errors[0].message);
+    throw new Error(json.errors.map(e => e.message).join(", "));
   }
-  if (!json.data) throw new Error("No data");
+  if (!json.data) throw new Error("GraphQL response contained no data");
   return json.data as T;
 }
 
@@ -166,6 +166,25 @@ export async function claimItem(itemId: string, userId: string): Promise<Item> {
     { itemId, userId }
   );
   return data.claimItem;
+}
+
+export async function searchItems(billId: string, query: string): Promise<Item[]> {
+  const data = await graphql<{ searchItems: Item[] }>(
+    `
+      query SearchItems($billId: ID!, $query: String!) {
+        searchItems(billId: $billId, query: $query) {
+          id
+          name
+          price
+          quantity
+          status
+          claimedBy { id username }
+        }
+      }
+    `,
+    { billId, query }
+  );
+  return data.searchItems;
 }
 
 export async function editGroup(groupId: string, name: string, memberIds: string[]): Promise<Group> {

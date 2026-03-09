@@ -44,6 +44,7 @@ export default function EditGroupPage() {
         setStatus("submitting");
 
         try {
+            setError(null);
             const memberIds =
                 form.members.length > 0
                     ? await Promise.all(

@@ -100,37 +100,3 @@ query GetBill($billId: ID!) {
         }
       }
 ```
-
-### Efficient bill fetching
-GraphQL Query fetches a full bill and all necessary related records (group members and items) efficiently.
-
-```graphql
-query GetBill($billId: ID!) {
-    bill(id: $billId) {
-        id
-        status
-        total
-        receiptUrl
-        createdAt
-        group {
-        id
-        name
-        }
-        items {
-        id
-        name
-        price
-        quantity
-        status
-        claimedBy {
-            id
-            username
-        }
-        }
-        groupMembers {
-        id
-        username
-        }
-    }
-}
-```

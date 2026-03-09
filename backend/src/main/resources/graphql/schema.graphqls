@@ -38,6 +38,7 @@ type Query {
   group(groupId: ID!): Group
   bills: [Bill!]!
   bill(id: ID!): Bill
+  searchItems(billId: ID!, query: String!): [Item!]!
 }
 
 input CreateGroupInput {

@@ -5,8 +5,10 @@ import Link from "next/link";
 import {
     addMemberToGroup,
     type Bill,
+    type Item,
     claimItem,
     fetchBill,
+    searchItems,
 } from "../../../lib/graphql";
 import { useParams } from "next/dist/client/components/navigation";
 import { useUser } from "@/src/context/UserContext";
@@ -24,6 +26,9 @@ export default function BillPage() {
     const [error, setError] = useState<string | null>(null);
     const [processingError, setProcessingError] = useState<string | null>(null);
     const [streamComplete, setStreamComplete] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchResults, setSearchResults] = useState<Item[] | null>(null);
+    const searchTimer = useRef<NodeJS.Timeout | null>(null);
 
     const { user } = useUser();
 
@@ -34,7 +39,7 @@ export default function BillPage() {
             setError(null);
             const bill = await fetchBill(billId);
             setBill(bill);
-            console.log("Fetched bill:", bill);
+            setError(null);
         } catch (e) {
             setError(e instanceof Error ? e.message : "Failed to load bill");
             setBill(null);
@@ -59,7 +64,7 @@ export default function BillPage() {
 
             try {
                 const changedGroup = await addMemberToGroup(bill.group.id, user.id);
-                console.log("Added user to group:", changedGroup);
+                setError(null);
             } catch (e) {
                 setError(e instanceof Error ? e.message : "Failed to add user to group");
             }
@@ -67,8 +72,6 @@ export default function BillPage() {
 
         if (!bill || !user) return;
         if (hasAttemptedAddUser.current) return;
-
-        console.log("Attempting to add user to group if not a member");
 
         hasAttemptedAddUser.current = true;
         addUserToGroup();
@@ -89,6 +92,22 @@ export default function BillPage() {
         SETTLED: "bg-blue-400",
     }[bill.status] ?? "bg-gray-400" : "bg-gray-400";
 
+    const handleSearch = (value: string) => {
+        setSearchQuery(value);
+        if (searchTimer.current) clearTimeout(searchTimer.current);
+        if (!value.trim()) { setSearchResults(null); return; }
+        searchTimer.current = setTimeout(async () => {
+            try {
+                const results = await searchItems(billId, value.trim());
+                setSearchResults(results);
+                setError(null);
+            } catch { 
+                setSearchResults(null); 
+                setError("Failed to search items");
+            }
+        }, 300);
+    };
+
     const handleItemClaim = async (itemId: string) => {
         try {
             if (!user) {
@@ -99,23 +118,21 @@ export default function BillPage() {
             if (!claimedItem) {
               throw new Error("Failed to claim item");
             }
-            console.log("Claimed item:", claimedItem);
-          } catch (e) {
+            setError(null);
+        } catch (e) {
             setError(e instanceof Error ? e.message : "Failed to claim item");
-          }
+        }
     }
 
     useEffect(() => {
         const client = new Client({
             brokerURL: "ws://localhost:8000/ws",
-            reconnectDelay: 500,
-            debug: (str) => {console.log("STOMP:", str);},
+            reconnectDelay: 500
         });
 
         client.onConnect = () => {
             client.subscribe(`/topic/bills/${billId}`, (message) => {
                 const payload = JSON.parse(message.body);
-                console.log("Received WebSocket message:", payload);
 
                 // Receipt processing streaming (from OcrWorker)
                 if (payload.status === "ITEM_PARSED") {
@@ -162,6 +179,12 @@ export default function BillPage() {
                         );
                         return { ...prev, items: updatedItems };
                     });
+
+                    setSearchResults((prev) => prev ? prev.map((item) =>
+                        item.id === payload.data.itemId ? { ...item, status: "claimed_full", claimedBy: payload.data.claimedBy } : item
+                    ) : null);
+                
+                
                 } else if (payload.eventType === "ITEM_LOCKED") {
                     setBill((prev) => {
                         if (!prev) return prev;
@@ -170,6 +193,10 @@ export default function BillPage() {
                         );
                         return { ...prev, items: updatedItems };
                     });
+
+                    setSearchResults((prev) => prev ? prev.map((item) =>
+                        item.id === payload.data.itemId ? { ...item, status: "claimed_full", claimedBy: payload.data.claimedBy } : item
+                    ) : null);
                 }
             });
         };
@@ -266,9 +293,17 @@ export default function BillPage() {
                                 )}
                             </h2>
 
-                            {bill.items && bill.items.length > 0 ? (
+                            <input
+                                type="text"
+                                placeholder="Search items (fuzzy match)…"
+                                value={searchQuery}
+                                onChange={(e) => handleSearch(e.target.value)}
+                                className="mb-4 w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-white placeholder-white/40 outline-none focus:border-cyan-400"
+                            />
+
+                            {(searchResults ?? bill.items)?.length > 0 ? (
                                 <div className="flex flex-col gap-3">
-                                    {bill.items.map((item) => (
+                                    {(searchResults ?? bill.items).map((item) => (
                                         <ItemCard
                                             key={item.id}
                                             item={item}
