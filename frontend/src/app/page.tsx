@@ -9,13 +9,17 @@ export default function Home() {
   const { user, deleteUser } = useUser();
   const username = user?.username || "Guest";
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   const [groups, setGroups] = useState<Group[]>([]);
   useEffect (() => {
     if (!user) return;
     fetchGroups(user.id).then(setGroups).catch((e) => {
-      console.error("Failed to fetch groups:", e);
+      setError("Failed to load groups");
       setGroups([]);
     });
+    setLoading(false);
   }, [user]);
 
   return (
@@ -53,6 +57,10 @@ export default function Home() {
         <h2 className="mb-4 text-lg font-semibold text-white/80">
           Your Groups
         </h2>
+        {error && <p className="text-red-500">{error}</p>}
+        {loading ? (
+          <p>Loading...</p>
+        ) : (
         <div className="flex flex-col gap-3">
           {groups.map((group: Group) => (
             <Link
@@ -64,6 +72,8 @@ export default function Home() {
             </Link>
           ))}
         </div>
+        )
+        }
       </div>
     </div>
   );

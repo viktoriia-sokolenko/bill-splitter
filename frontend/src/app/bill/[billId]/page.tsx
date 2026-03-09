@@ -39,7 +39,7 @@ export default function BillPage() {
             setError(null);
             const bill = await fetchBill(billId);
             setBill(bill);
-            console.log("Fetched bill:", bill);
+            setError(null);
         } catch (e) {
             setError(e instanceof Error ? e.message : "Failed to load bill");
             setBill(null);
@@ -64,7 +64,7 @@ export default function BillPage() {
 
             try {
                 const changedGroup = await addMemberToGroup(bill.group.id, user.id);
-                console.log("Added user to group:", changedGroup);
+                setError(null);
             } catch (e) {
                 setError(e instanceof Error ? e.message : "Failed to add user to group");
             }
@@ -72,8 +72,6 @@ export default function BillPage() {
 
         if (!bill || !user) return;
         if (hasAttemptedAddUser.current) return;
-
-        console.log("Attempting to add user to group if not a member");
 
         hasAttemptedAddUser.current = true;
         addUserToGroup();
@@ -102,7 +100,11 @@ export default function BillPage() {
             try {
                 const results = await searchItems(billId, value.trim());
                 setSearchResults(results);
-            } catch { setSearchResults(null); }
+                setError(null);
+            } catch { 
+                setSearchResults(null); 
+                setError("Failed to search items");
+            }
         }, 300);
     };
 
@@ -116,23 +118,21 @@ export default function BillPage() {
             if (!claimedItem) {
               throw new Error("Failed to claim item");
             }
-            console.log("Claimed item:", claimedItem);
-          } catch (e) {
+            setError(null);
+        } catch (e) {
             setError(e instanceof Error ? e.message : "Failed to claim item");
-          }
+        }
     }
 
     useEffect(() => {
         const client = new Client({
             brokerURL: "ws://localhost:8000/ws",
-            reconnectDelay: 500,
-            debug: (str) => {console.log("STOMP:", str);},
+            reconnectDelay: 500
         });
 
         client.onConnect = () => {
             client.subscribe(`/topic/bills/${billId}`, (message) => {
                 const payload = JSON.parse(message.body);
-                console.log("Received WebSocket message:", payload);
 
                 // Receipt processing streaming (from OcrWorker)
                 if (payload.status === "ITEM_PARSED") {
