@@ -179,6 +179,12 @@ export default function BillPage() {
                         );
                         return { ...prev, items: updatedItems };
                     });
+
+                    setSearchResults((prev) => prev ? prev.map((item) =>
+                        item.id === payload.data.itemId ? { ...item, status: "claimed_full", claimedBy: payload.data.claimedBy } : item
+                    ) : null);
+                
+                
                 } else if (payload.eventType === "ITEM_LOCKED") {
                     setBill((prev) => {
                         if (!prev) return prev;
@@ -187,6 +193,10 @@ export default function BillPage() {
                         );
                         return { ...prev, items: updatedItems };
                     });
+
+                    setSearchResults((prev) => prev ? prev.map((item) =>
+                        item.id === payload.data.itemId ? { ...item, status: "claimed_full", claimedBy: payload.data.claimedBy } : item
+                    ) : null);
                 }
             });
         };
